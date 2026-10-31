@@ -55,6 +55,10 @@ export const CheckboxCell = React.memo(
       const current = today.getDate();
       const target = new Date(fullDate).getDate();
 
+      console.log("curr", current);
+      console.log("target", target);
+      console.log("fulldate", fullDate);
+
       if (current !== target) return;
       toggleTaskMutation.mutate({
         dashboardID: dashbID,

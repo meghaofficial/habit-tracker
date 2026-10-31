@@ -8,7 +8,7 @@ import SectionIcon from "../../shared/SectionIcon";
 import Popup from "../../shared/Popup";
 import HabitDaySelector from "./HabitDaySelector";
 import { TaskRow } from "./daily_task_section/TaskRow";
-import EnableNotifications from "../../EnableNotifications";
+// import EnableNotifications from "../../EnableNotifications";
 
 // Main Component
 const DailyCalanderTaskSheet = ({

@@ -131,7 +131,7 @@ const SubsPlanCard = ({
                 }
               }}
             >
-              {!loading ? (
+              {loading ? (
                 <CircleLoader />
               ) : (
                 <span className="flex items-center justify-center gap-2">

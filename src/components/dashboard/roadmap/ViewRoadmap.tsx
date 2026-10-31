@@ -96,6 +96,61 @@ export default function ViewRoadmap({
     }
   };
 
+  const markList = async (roadmapID: string, mark: boolean) => {
+    try {
+      await roadmapApi.markRoadmap(roadmapID, "roadmap", mark);
+
+      // Update the matching node, not the parent roadmap.
+      setRoadmap((prev) => ({
+        ...prev,
+        nodes: prev.nodes.map((node) =>
+          node._id === roadmapID
+            ? {
+                ...node,
+                status: mark ? "completed" : "pending",
+              }
+            : node,
+        ),
+      }));
+    } catch (error) {
+      console.error("Failed to mark roadmap:", error);
+    }
+  };
+
+  // const markList = async (nodeID: string, mark: boolean) => {
+  //   try {
+  //     // setLoading(true);
+
+  //     const response = await roadmapApi.markRoadmap(
+  //       roadmap._id,
+  //       "roadmap",
+  //       mark,
+  //     );
+
+  //     const updatedStatus = response.data.data.status;
+
+  //     // setRoadmap((prev: RoadmapItem) => ({
+  //     //   ...prev,
+  //     //   status: updatedStatus,
+  //     // }));
+  //     setRoadmap((prev) => ({
+  //       ...prev,
+  //       nodes: prev.nodes.map((node) =>
+  //         node._id === nodeID
+  //           ? {
+  //               ...node,
+  //               status: mark ? "completed" : "pending",
+  //             }
+  //           : node,
+  //       ),
+  //     }));
+  //   } catch (error) {
+  //     console.error("Failed to start roadmap:", error);
+  //   } finally {
+  //     // setLoading(false);
+  //   }
+  // };
+
   return (
     <div>
       {/* Header Preview Info */}
@@ -314,9 +369,11 @@ export default function ViewRoadmap({
                                       node.nodes.length <= 0 && (
                                         <button
                                           type="button"
-                                          // onClick={() =>
-                                          //   onToggleTaskComplete?.(roadmap._id, point.id)
-                                          // }
+                                          onClick={() => {
+                                            const markValue =
+                                              node.status !== "completed";
+                                            markList(node._id, markValue);
+                                          }}
                                           aria-label={
                                             node.status === "completed"
                                               ? "Mark task incomplete"

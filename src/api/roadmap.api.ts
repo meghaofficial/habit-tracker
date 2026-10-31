@@ -69,4 +69,18 @@ export const roadmapApi = {
       childID,
     });
   },
+
+  markRoadmap: async (
+    roadmapID: string,
+    type: "roadmap" | "list",
+    mark: boolean,
+    listID?: string,
+  ) => {
+    return axiosPrivate.patch("/api/roadmaps/mark", {
+      roadmapID,
+      type,
+      mark,
+      listID,
+    });
+  },
 };
