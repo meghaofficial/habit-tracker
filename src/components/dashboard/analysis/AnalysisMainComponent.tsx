@@ -6,10 +6,12 @@ import WeeklyActivity from "./WeeklyActivity";
 import MonthlyActivity from "./MonthlyActivity";
 import Targets from "./Targets";
 import HabitInsights from "./insights/HabitInsights";
-import InsightUpperHeader from "./InsightUpperHeader";
 import { axiosPrivate } from "../../../api/axios";
 import { useEffect, useState } from "react";
 import axios from "axios";
+import { notify } from "../../../helper";
+import { monMap } from "../../../staticData";
+import { LuChartNoAxesCombined } from "react-icons/lu";
 
 const AnalysisMainComponent = ({ monthDashID }: { monthDashID: string }) => {
   const [loading, setLoading] = useState(false);
@@ -46,7 +48,7 @@ const AnalysisMainComponent = ({ monthDashID }: { monthDashID: string }) => {
             mostConsistentHabits: [],
             leastConsistentHabits: [],
           });
-          console.log("404 message:", error.response?.data?.data);
+          notify.error(error.response?.data?.data);
         }
       } else {
         console.error(error);
@@ -68,8 +70,21 @@ const AnalysisMainComponent = ({ monthDashID }: { monthDashID: string }) => {
   const taskList: TaskI[] = taskListData?.data?.tasks;
 
   return (
-    <div className="flex flex-col gap-4 w-full text-white mt-4">
-      <InsightUpperHeader />
+    <div className="flex flex-col gap-4 w-full text-white">
+      {/* header */}
+      <div className="flex items-end justify-between">
+        <div className="flex items-center gap-3">
+          <LuChartNoAxesCombined className="text-indigo-400" size={25} />
+          <p className="font-bold text-[25px] playfair-display tracking-wide">Activity Analysis</p>
+        </div>
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-indigo-500/10 border border-indigo-500/20">
+          <span className="text-[10px] sm:text-xs text-indigo-300 font-medium whitespace-nowrap">
+            {new Date().getDate()}{" "}
+            {monMap[new Date().getMonth() + 1]}{" "}
+            {new Date().getFullYear()}
+          </span>
+        </div>
+      </div>
 
       <TopLevelMatrics topLevelData={topLevelData} loading={loading} />
 

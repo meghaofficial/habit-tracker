@@ -22,9 +22,16 @@ export const roadmapApi = {
     return response.data;
   },
 
-  // PUT: Update an item
+  // PATCH: Update an item
   update: async (data: any) => {
-    const response = await axiosPrivate.put("/api/roadmaps", data);
+    const roadmapID = data._id || data.roadmapID || data.id;
+    const response = await axiosPrivate.patch(
+      roadmapID ? `/api/roadmaps/update/${roadmapID}` : "/api/roadmaps/update",
+      {
+        roadmapID,
+        ...data,
+      },
+    );
     return response.data;
   },
 

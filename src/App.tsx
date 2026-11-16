@@ -65,11 +65,9 @@ function App() {
   useEffect(() => {
     if (user?.id) {
       socket.connect();
-      // socket.emit("join-user", user.id);
       socket.on("connect", () => {
         socket.emit("join-user", user.id);
       });
-      // console.log("join-user", user.id);
     }
 
     return () => {

@@ -24,6 +24,7 @@ import {
 import { FiChevronDown } from "react-icons/fi";
 import RoadmapMainComponent from "../dashboard/roadmap/RoadmapMainComponent";
 import { useLocation, useNavigate } from "react-router-dom";
+import DashboardSidebar from "../dashboard/DashboardSidebar";
 
 const MASTER_MENU = [
   { key: "track", label: "Monthly Habit", url: "/monthly-habit" },
@@ -170,179 +171,188 @@ const Dashboard = () => {
       {fallback ? (
         <Fallback />
       ) : (
-        <div className="sm:px-6 px-5 sm:pt-4 pt-3 overflow-x-hidden">
-          {dashLoading || activeSubsLoading ? (
-            <div className="flex items-center justify-center h-screen">
-              <PageLoader />
-            </div>
-          ) : (
-            <>
-              {!activeMonth && (
-                <>
-                  <div className="z-9999 backdrop-blur fixed inset-0 w-screen h-screen rounded-2xl overflow-x-hidden flex items-center flex-col">
-                    <nav className="flex justify-between items-center py-5 sm:pt-5 pt-4 w-full px-5">
-                      <NavigationBar />
-                    </nav>
-                    {openPopup ? (
-                      <FreeSubsConfirm
-                        setOpenPopup={setOpenPopup}
-                        handleSubscribe={() =>
-                          handleSubscribe(plansList?.[0]?._id, 0)
-                        }
-                        loading={freeTrialLoading}
-                      />
-                    ) : (
-                      <SubsPlans
-                        showFree={showFree}
-                        plansList={plansList}
-                        setOpenPopup={setOpenPopup}
-                        handleSubscribe={handleSubscribe}
-                        loading={freeTrialLoading}
-                      />
-                    )}
-                  </div>
-                </>
-              )}
+        <div className="relative min-h-screen">
+          {/* Upper sticky bar: slim, logo on left, profile section on right */}
+          <header className="sticky top-0 z-40 w-full h-14 px-3 flex items-center justify-between border-b border-white/8 light:border-slate-200/80 backdrop-blur-xl">
+            <NavigationBar />
+          </header>
 
-              {/* extent plan popup */}
-              <Popup open={openPlan} setOpen={setOpenPlan} heading="Plan">
-                <p className="text-3xl my-3 font-semibold text-center">
-                  Select your Plan
-                </p>
-                <p className="mb-8 text-center">
-                  To activate, please choose any active plan from the following.
-                </p>
-                <div
-                  className={`flex overflow-x-auto hide-scrollbar gap-3 ${showFree ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3" : "grid-cols-1"}`}
-                >
-                  {plansList.map((plan, i) => (
-                    <div
-                      key={i}
-                      className="glass-card p-2 rounded-lg text-center"
-                    >
-                      <h3>{formattedText(plan?.planName)}</h3>
-                      <p style={{ fontSize: "22px", margin: "10px 0" }}>
-                        ₹{plan?.amount}
-                      </p>
-                      <p className="text-gray-400 text-[14px] mb-3.75 w-55">
-                        {plan?.description}
-                      </p>
-                      <button
-                        onClick={() => {
-                          handleSubscribe(plan?._id, Number(plan?.amount));
-                        }}
-                        className={`mr-2.5 py-2 px-5 text-sm rounded-md border-none cursor-pointer bg-darkSuccess light:bg-lightSuccess text-black`}
-                      >
-                        Subscribe
-                      </button>
+          {/* Left-side Navigation Rail for lg screens */}
+          <DashboardSidebar
+            activeTab={activeTab}
+            setActiveTab={setActiveTab}
+            masterMenu={MASTER_MENU}
+          />
+
+          <div className="p-4 lg:pl-18 lg:pr-6 overflow-x-hidden transition-all duration-300">
+            {dashLoading || activeSubsLoading ? (
+              <div className="flex items-center justify-center h-screen">
+                <PageLoader />
+              </div>
+            ) : (
+              <>
+                {!activeMonth && (
+                  <>
+                    <div className="z-9999 backdrop-blur fixed inset-0 w-screen h-screen rounded-2xl overflow-x-hidden flex items-center flex-col">
+                      <nav className="flex justify-between items-center py-5 sm:pt-5 pt-4 w-full px-5">
+                        <NavigationBar />
+                      </nav>
+                      {openPopup ? (
+                        <FreeSubsConfirm
+                          setOpenPopup={setOpenPopup}
+                          handleSubscribe={() =>
+                            handleSubscribe(plansList?.[0]?._id, 0)
+                          }
+                          loading={freeTrialLoading}
+                        />
+                      ) : (
+                        <SubsPlans
+                          showFree={showFree}
+                          plansList={plansList}
+                          setOpenPopup={setOpenPopup}
+                          handleSubscribe={handleSubscribe}
+                          loading={freeTrialLoading}
+                        />
+                      )}
                     </div>
-                  ))}
-                </div>
-              </Popup>
-              <nav className="flex justify-between items-center p-0 sm:mb-0 mb-7 sm:pt-5 pt-4 w-full">
-                <NavigationBar />
-              </nav>
-              {isMobile ? (
-                <>
-                  <div className="relative w-full sm:hidden">
-                    {/* Selected page */}
-                    <button
-                      type="button"
-                      onClick={() => setMobileMenuOpen((prev) => !prev)}
-                      className=" flex w-full items-center justify-between rounded-xl border border-white/10 bg-black/20 px-3.5 py-3 backdrop-blur-xl light:border-black/10 light:bg-lightCard "
-                    >
-                      <div className="flex items-center gap-2.5">
-                        <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-sm text-indigo-400">
-                          {menuIcons[activeTab]}
-                        </span>
+                  </>
+                )}
 
-                        <span className="text-[13px] font-medium">
-                          {activeMenu?.label}
-                        </span>
+                {/* extent plan popup */}
+                <Popup open={openPlan} setOpen={setOpenPlan} heading="Plan">
+                  <p className="text-3xl my-3 font-semibold text-center">
+                    Select your Plan
+                  </p>
+                  <p className="mb-8 text-center">
+                    To activate, please choose any active plan from the following.
+                  </p>
+                  <div
+                    className={`flex overflow-x-auto hide-scrollbar gap-3 ${showFree ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3" : "grid-cols-1"}`}
+                  >
+                    {plansList.map((plan, i) => (
+                      <div
+                        key={i}
+                        className="glass-card p-2 rounded-lg text-center"
+                      >
+                        <h3>{formattedText(plan?.planName)}</h3>
+                        <p style={{ fontSize: "22px", margin: "10px 0" }}>
+                          ₹{plan?.amount}
+                        </p>
+                        <p className="text-gray-400 text-[14px] mb-3.75 w-55">
+                          {plan?.description}
+                        </p>
+                        <button
+                          onClick={() => {
+                            handleSubscribe(plan?._id, Number(plan?.amount));
+                          }}
+                          className={`mr-2.5 py-2 px-5 text-sm rounded-md border-none cursor-pointer bg-darkSuccess light:bg-lightSuccess text-black`}
+                        >
+                          Subscribe
+                        </button>
                       </div>
+                    ))}
+                  </div>
+                </Popup>
+                {isMobile ? (
+                  <>
+                    <div className="relative w-full sm:hidden">
+                      {/* Selected page */}
+                      <button
+                        type="button"
+                        onClick={() => setMobileMenuOpen((prev) => !prev)}
+                        className=" flex w-full items-center justify-between rounded-xl border border-white/10 bg-black/20 px-3.5 py-3 backdrop-blur-xl light:border-black/10 light:bg-lightCard "
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-500/10 text-sm text-indigo-400">
+                            {menuIcons[activeTab]}
+                          </span>
 
-                      <FiChevronDown
-                        className={`text-gray-400 transition-transform duration-200 ${
-                          mobileMenuOpen ? "rotate-180" : ""
-                        }`}
-                      />
-                    </button>
+                          <span className="text-[13px] font-medium">
+                            {activeMenu?.label}
+                          </span>
+                        </div>
 
-                    {/* Dropdown */}
-                    {mobileMenuOpen && (
-                      <div className=" absolute left-0 top-[calc(100%+6px)] z-50 w-full overflow-hidden rounded-xl border border-white/10 bg-black p-1.5 shadow-xl light:border-black/10 light:bg-lightCard ">
+                        <FiChevronDown
+                          className={`text-gray-400 transition-transform duration-200 ${mobileMenuOpen ? "rotate-180" : ""
+                            }`}
+                        />
+                      </button>
+
+                      {/* Dropdown */}
+                      {mobileMenuOpen && (
+                        <div className=" absolute left-0 top-[calc(100%+6px)] z-50 w-full overflow-hidden rounded-xl border border-white/10 bg-black p-1.5 shadow-xl light:border-black/10 light:bg-lightCard ">
+                          {MASTER_MENU.map((tab) => {
+                            const isActive = activeTab === tab.key;
+
+                            return (
+                              <button
+                                key={tab.key}
+                                type="button"
+                                onClick={() => {
+                                  setActiveTab(tab.key);
+                                  setMobileMenuOpen(false);
+                                  navigate(tab.url);
+                                }}
+                                className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[12px] transition ${isActive ? "bg-indigo-500/10 text-indigo-400" : "text-gray-400 hover:bg-white/5 hover:text-white light:hover:bg-black/5 light:hover:text-black"}`}
+                              >
+                                <span
+                                  className={`text-[15px] ${isActive ? "text-indigo-400" : "text-gray-500"
+                                    }`}
+                                >
+                                  {menuIcons[tab.key]}
+                                </span>
+
+                                <span className="font-medium">{tab.label}</span>
+                              </button>
+                            );
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                ) : (
+                  <>
+                    <div className="flex w-full items-center justify-center sm:mt-4 lg:hidden">
+                      <div className=" relative flex w-full sm:w-fit items-center gap-1 overflow-x-auto hide-scrollbar rounded-2xl border border-white/8 bg-black/20 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl ">
                         {MASTER_MENU.map((tab) => {
                           const isActive = activeTab === tab.key;
 
                           return (
                             <button
                               key={tab.key}
-                              type="button"
                               onClick={() => {
                                 setActiveTab(tab.key);
-                                setMobileMenuOpen(false);
                                 navigate(tab.url);
                               }}
-                              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[12px] transition ${isActive ? "bg-indigo-500/10 text-indigo-400" : "text-gray-400 hover:bg-white/5 hover:text-white light:hover:bg-black/5 light:hover:text-black"}`}
+                              className={`${isActive && "bg-indigo-500"} relative z-0 flex-1 sm:flex-none whitespace-nowrap rounded-xl px-3 sm:px-5 py-2.5 text-[13px] font-medium transition-colors duration-300 ${isActive ? "text-white" : "text-gray-500 dark:text-gray-400 hover:text-gray-200 light:hover:text-gray-700"} `}
                             >
-                              <span
-                                className={`text-[15px] ${
-                                  isActive ? "text-indigo-400" : "text-gray-500"
-                                }`}
-                              >
-                                {menuIcons[tab.key]}
-                              </span>
-
-                              <span className="font-medium">{tab.label}</span>
+                              <span className="relative">{tab.label}</span>
                             </button>
                           );
                         })}
                       </div>
-                    )}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex w-full items-center justify-center sm:mt-4">
-                    <div className=" relative flex w-full sm:w-fit items-center gap-1 overflow-x-auto hide-scrollbar rounded-2xl border border-white/8 bg-black/20 p-1.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl ">
-                      {MASTER_MENU.map((tab) => {
-                        const isActive = activeTab === tab.key;
-
-                        return (
-                          <button
-                            key={tab.key}
-                            onClick={() => {
-                              setActiveTab(tab.key);
-                              navigate(tab.url);
-                            }}
-                            className={`${isActive && "bg-indigo-500"} relative z-0 flex-1 sm:flex-none whitespace-nowrap rounded-xl px-3 sm:px-5 py-2.5 text-[13px] font-medium transition-colors duration-300 ${isActive ? "text-white" : "text-gray-500 dark:text-gray-400 hover:text-gray-200 light:hover:text-gray-700"} `}
-                          >
-                            <span className="relative">{tab.label}</span>
-                          </button>
-                        );
-                      })}
                     </div>
-                  </div>
-                </>
-              )}
+                  </>
+                )}
 
-              {activeTab === "track" && (
-                <TrackMainComponent
-                  dashboardData={dashboardData}
-                  activeMonth={activeMonth}
-                />
-              )}
-              {activeTab === "analysis" && (
-                <AnalysisMainComponent monthDashID={dashboardData?._id} />
-              )}
-              {activeTab === "calandar" && <CalandarMainComponent />}
-              {activeTab === "history" && (
-                <HistoryMainComponent monthDashID={dashboardData?._id} />
-              )}
-              {activeTab === "roadmap" && <RoadmapMainComponent />}
-              {activeTab === "aiCoach" && <AiCoachMainComponent />}
-            </>
-          )}
+                {activeTab === "track" && (
+                  <TrackMainComponent
+                    dashboardData={dashboardData}
+                    activeMonth={activeMonth}
+                  />
+                )}
+                {activeTab === "analysis" && (
+                  <AnalysisMainComponent monthDashID={dashboardData?._id} />
+                )}
+                {activeTab === "calandar" && <CalandarMainComponent />}
+                {activeTab === "history" && (
+                  <HistoryMainComponent monthDashID={dashboardData?._id} />
+                )}
+                {activeTab === "roadmap" && <RoadmapMainComponent />}
+                {activeTab === "aiCoach" && <AiCoachMainComponent />}
+              </>
+            )}
+          </div>
         </div>
       )}
     </>

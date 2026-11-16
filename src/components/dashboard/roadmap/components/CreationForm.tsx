@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 import type { ListPoint, RoadmapItem } from "../types";
 import { notify } from "../../../../helper";
 import { roadmapApi } from "../../../../api/roadmap.api";
@@ -21,6 +21,8 @@ type CreationFormProps = {
   ) => void | Promise<void>;
 
   selectedIcon: string;
+  fetchFullRoadmap: () => void;
+  setActiveNodeId: Dispatch<SetStateAction<string | null>>;
 };
 
 const CreationForm = ({
@@ -30,6 +32,8 @@ const CreationForm = ({
   onCreated,
   onCancel,
   selectedIcon,
+  fetchFullRoadmap,
+  setActiveNodeId,
 }: CreationFormProps) => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
@@ -51,6 +55,15 @@ const CreationForm = ({
     ...initialData,
   });
   const [deleteLoading, setDeleteLoading] = useState(false);
+
+  useEffect(() => {
+    if (initialData) {
+      setRoadmapConfig((prev) => ({
+        ...prev,
+        ...initialData,
+      }));
+    }
+  }, [initialData]);
 
   const points = roadmapConfig.points ?? [];
 
@@ -88,6 +101,50 @@ const CreationForm = ({
     } catch (error) {
       console.error("Failed to create roadmap item:", error);
       notify.error("Failed to create roadmap item");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const updateRoadmap = async () => {
+    if (!roadmapConfig.title.trim()) {
+      notify.error("Title is mandatory");
+      return;
+    }
+
+    if (!roadmapConfig._id) {
+      notify.error("Roadmap ID not found");
+      return;
+    }
+
+    setLoading(true);
+
+    try {
+      const payload = {
+        _id: roadmapConfig._id,
+        roadmapID: roadmapConfig._id,
+        title: roadmapConfig.title.trim(),
+        description: roadmapConfig.description,
+        icon: roadmapConfig.icon || selectedIcon,
+        accent_color: roadmapConfig.accent_color,
+        category: roadmapConfig.category,
+        type: roadmapConfig.type,
+        parent_id: roadmapConfig.parent_id ?? parentId,
+        points: roadmapConfig.points,
+      };
+
+      const response = await roadmapApi.update(payload);
+
+      const updatedItem = response?.data?.data ?? response?.data ?? response;
+
+      notify.success("Updated successfully");
+      await fetchFullRoadmap();
+      if (updatedItem) {
+        onCreated(updatedItem);
+      }
+    } catch (error) {
+      console.error("Failed to update roadmap item:", error);
+      notify.error("Failed to update roadmap item");
     } finally {
       setLoading(false);
     }
@@ -171,6 +228,8 @@ const CreationForm = ({
       setDeleteLoading(true);
       await roadmapApi.delete(id);
       notify.success("Roadmap deleted successfully.");
+      await fetchFullRoadmap();
+      setActiveNodeId(null);
     } catch (error) {
       console.error("Failed to delete roadmap:", error);
       notify.error("Could not delete the roadmap. Please try again.");
@@ -178,6 +237,11 @@ const CreationForm = ({
       setDeleteLoading(false);
     }
   };
+
+  const canShowListType =
+    roadmapConfig.type === "list" ||
+    ((roadmapConfig.nodes?.length ?? 0) <= 0 &&
+      (roadmapConfig.points?.length ?? 0) <= 0);
 
   return (
     <div className="space-y-2.5">
@@ -202,22 +266,27 @@ const CreationForm = ({
         </label>
 
         <div className="flex gap-2">
-          {(["roadmap", "list"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() =>
-                setRoadmapConfig((prev) => ({ ...prev, type: value }))
-              }
-              className={`rounded-lg border px-3 py-1.5 text-xs capitalize transition ${
-                value === roadmapConfig.type
-                  ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-300"
-                  : "border-white/10 bg-[#1e1e1e] text-gray-400 hover:bg-white/5"
-              }`}
-            >
-              {value}
-            </button>
-          ))}
+          {(["roadmap", "list"] as const)
+            .filter((value) => value !== "list" || canShowListType)
+            .map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() =>
+                  setRoadmapConfig((prev) => ({
+                    ...prev,
+                    type: value,
+                    ...(value === "roadmap" ? { points: [] } : {}),
+                  }))
+                }
+                className={`rounded-lg border px-3 py-1.5 text-xs capitalize transition ${value === roadmapConfig.type
+                    ? "border-indigo-500/50 bg-indigo-500/10 text-indigo-300"
+                    : "border-white/10 bg-[#1e1e1e] text-gray-400 hover:bg-white/5"
+                  }`}
+              >
+                {value}
+              </button>
+            ))}
         </div>
       </div>
 
@@ -340,11 +409,10 @@ const CreationForm = ({
               type="button"
               onClick={() => updateField("accent_color", color)}
               aria-label={`Select ${color}`}
-              className={`h-5 w-5 rounded-full border transition ${
-                roadmapConfig.accent_color === color
+              className={`h-5 w-5 rounded-full border transition ${roadmapConfig.accent_color === color
                   ? "scale-110 border-white ring-1 ring-white/30"
                   : "border-transparent opacity-70 hover:opacity-100"
-              }`}
+                }`}
               style={{ backgroundColor: color }}
             />
           ))}
@@ -379,14 +447,18 @@ const CreationForm = ({
       </div>
 
       <div className="flex justify-end gap-2 pt-1">
-        <button
-          type="button"
-          disabled={deleteLoading}
-          onClick={() => deleteRoadmap(roadmapConfig._id, roadmapConfig.title)}
-          className="flex min-w-14 items-center justify-center rounded-lg bg-red-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-600 disabled:opacity-60"
-        >
-          {deleteLoading ? <CircleLoader className="h-4 w-4" /> : "Delete"}
-        </button>
+        {roadmapConfig._id && (
+          <button
+            type="button"
+            disabled={deleteLoading}
+            onClick={() =>
+              deleteRoadmap(roadmapConfig._id, roadmapConfig.title)
+            }
+            className="flex min-w-14 items-center justify-center rounded-lg bg-red-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-red-600 disabled:opacity-60"
+          >
+            {deleteLoading ? <CircleLoader className="h-4 w-4" /> : "Delete"}
+          </button>
+        )}
         <button
           type="button"
           onClick={onCancel}
@@ -394,14 +466,25 @@ const CreationForm = ({
         >
           Cancel
         </button>
-        <button
-          type="button"
-          disabled={loading}
-          onClick={createRoadmap}
-          className="flex min-w-24 items-center justify-center rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-600 disabled:opacity-60"
-        >
-          {loading ? <CircleLoader className="h-4 w-4" /> : "Save node →"}
-        </button>
+        {roadmapConfig._id ? (
+          <button
+            type="button"
+            disabled={loading}
+            onClick={updateRoadmap}
+            className="flex min-w-22 items-center justify-center rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-600 disabled:opacity-60 cursor-pointer"
+          >
+            {loading ? <CircleLoader className="h-4 w-4" /> : "Update node"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            disabled={loading}
+            onClick={createRoadmap}
+            className="flex min-w-22 items-center justify-center rounded-lg bg-indigo-500 px-3 py-1.5 text-xs font-medium text-white hover:bg-indigo-600 disabled:opacity-60"
+          >
+            {loading ? <CircleLoader className="h-4 w-4" /> : "Save node"}
+          </button>
+        )}
       </div>
     </div>
   );

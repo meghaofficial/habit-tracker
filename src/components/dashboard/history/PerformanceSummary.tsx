@@ -21,7 +21,7 @@ const PerformanceSummary = ({ selectedMonth }: PerformanceSummaryProps) => {
   );
 
   // Retains your existing month mapping.
-  const monthName = monMap[selectedMonth.month - 1] || "";
+  const monthName = monMap[selectedMonth.month + 1] || "";
 
   const summary =
     totalPossible === 0

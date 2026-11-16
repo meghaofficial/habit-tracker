@@ -135,8 +135,6 @@ const TaskSheet = ({
 
   useEffect(() => {
     const handleTaskAdded = (data: any) => {
-      // console.log("Task added event received", data);
-      // console.log("socketID", socket.id);
       const pr = data.progress;
       setProgress((prev) => ({
         ...prev,
@@ -172,8 +170,6 @@ const TaskSheet = ({
     };
 
     const handleTaskUpdate = () => {
-      console.log("Task updated");
-
       queryClient.invalidateQueries({
         queryKey: ["tasks", dashboardData?._id],
       });

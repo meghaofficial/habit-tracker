@@ -1,4 +1,3 @@
-import CustomButton from "./CutomButton";
 import type { RootState } from "../../redux/store/store";
 import { useDispatch, useSelector } from "react-redux";
 import { IoMdLogIn, IoMdLogOut } from "react-icons/io";
@@ -13,22 +12,8 @@ const NavigationBar = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const location = useLocation();
-  const isLogin = useSelector((state: RootState) => state.auth.username !== "");
-  // const theme = useSelector((state: RootState) => state.theme);
-
-  // const toggleTheme = () => {
-  //   const newTheme = theme.theme === "dark" ? "light" : "dark";
-  //   dispatch(setTheme({ theme: newTheme }));
-  //   const root = window.document.documentElement;
-
-  //   if (newTheme === "dark") {
-  //     root.classList.remove("light");
-  //     localStorage.setItem("theme", "dark");
-  //   } else {
-  //     root.classList.add("light");
-  //     localStorage.setItem("theme", "light");
-  //   }
-  // };
+  const user = useSelector((state: RootState) => state.auth);
+  const isLogin = user?.username !== "";
 
   const handleLogout = async () => {
     try {
@@ -36,6 +21,7 @@ const NavigationBar = () => {
 
       if (res?.data?.success) {
         dispatch(removeCreds());
+        navigate("/login");
       }
     } catch (error) {
       console.error(error);
@@ -44,52 +30,49 @@ const NavigationBar = () => {
   };
 
   return (
-    <>
+    <div className="flex items-center justify-between w-full">
+      {/* Left: Brand Logo */}
       <div onClick={() => navigate("/")} className="cursor-pointer">
         <Logo />
       </div>
-      <div className="flex items-center gap-4">
-        {/* <CustomButton onClick={() => navigate("/reviews")} type="transparent">
-          <div className="flex items-center gap-2">
-            <FiStar className="h-4 w-4" />
-            <span>Reviews</span>
-          </div>
-        </CustomButton> */}
-        {isLogin && location.pathname !== "/settings" && (
-          <CustomButton
-            styling="cursor-pointer"
-            onClick={() => navigate("/settings")}
-            type="white"
+
+      {/* Right: Profile section (avatar, username, settings & logout) */}
+      <div className="flex items-center gap-1">
+        {isLogin ? (
+          <>
+
+            {location.pathname !== "/settings" && (
+              <div onClick={() => navigate("/settings")} className="cursor-pointer shadow-lg playfair-display flex items-center justify-center gap-[1px] bg-violet-600 text-[12px] p-1.5 hover:bg-violet-600/90 rounded-full">
+                <span>
+                  {user.username ? user.username.slice(0, 1).toUpperCase() : "U"}
+                </span>
+                <span>{user.username ? user.username.split(" ")[1].slice(0, 1).toUpperCase() : "U"}</span>
+              </div>
+            )}
+
+            {/* Logout button */}
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Logout"
+              className="flex items-center gap-1.5 py-1.5 px-3 rounded-xl text-slate-400 hover:text-rose-400 transition cursor-pointer text-xs font-medium"
+              aria-label="Logout"
+            >
+              <IoMdLogOut className="w-4 h-4" />
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => navigate("/login")}
+            title="Login"
+            className="flex items-center gap-1.5 py-1.5 px-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium shadow-md transition cursor-pointer"
           >
-            <div className="flex items-center gap-1">
-              <IoSettingsSharp />
-              <span className="sm:block hidden">Settings</span>
-            </div>
-          </CustomButton>
+            <IoMdLogIn className="w-4 h-4" />
+          </button>
         )}
-        {/* <CustomButton onClick={toggleTheme} type="transparent">
-          <div className="flex items-center gap-1">
-            {theme.theme === "dark" ? <LuSunMoon /> : <LuSunMedium />}
-            <span className="sm:block hidden">
-              {theme.theme === "dark" ? "Dark Theme" : "Light Theme"}
-            </span>
-          </div>
-        </CustomButton> */}
-        <CustomButton
-          onClick={() => {
-            if (!isLogin) navigate("/login");
-            else handleLogout();
-          }}
-        >
-          <div className="flex items-center gap-1">
-            <span className="sm:block hidden">
-              {!isLogin ? "Login" : "Logout"}
-            </span>
-            {isLogin ? <IoMdLogOut /> : <IoMdLogIn />}
-          </div>
-        </CustomButton>
       </div>
-    </>
+    </div>
   );
 };
 

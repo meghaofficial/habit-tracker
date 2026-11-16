@@ -4,6 +4,8 @@ import RoadmapCreation from "./RoadmapCreation";
 import { useParams } from "react-router-dom";
 import ViewRoadmapStructure from "./ViewRoadmapStructure";
 import type { RoadmapData } from "./types";
+import TestingWhimsical from "./TestingWhimsical";
+import { LuMap } from "react-icons/lu";
 
 const RoadmapMainComponent = () => {
   const params = useParams();
@@ -57,11 +59,16 @@ const RoadmapMainComponent = () => {
 
   return (
     <div className="w-full">
-      {currentView === "list" && (
+      <div className="flex items-center gap-3">
+        <LuMap className="text-indigo-400" size={25} />
+        <p className="font-bold text-[25px] playfair-display tracking-wide">Roadmap</p>
+      </div>
+      {/* <TestingWhimsical />  */}
+      {/* {currentView === "list" && (
         <RoadmapList onAddNewRoadmap={() => setCurrentView("create")} />
       )}
       {currentView === "create" && <RoadmapCreation />}
-      {currentView === "view" && <ViewRoadmapStructure />}
+      {currentView === "view" && <ViewRoadmapStructure />} */}
     </div>
   );
 };

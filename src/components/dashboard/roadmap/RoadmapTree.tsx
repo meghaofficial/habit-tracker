@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef, useLayoutEffect } from "react";
 import type { RoadmapItem } from "./types";
 import CreationForm from "./components/CreationForm";
 import { ChevronRight, ChevronDown } from "lucide-react";
@@ -12,7 +12,6 @@ export default function RoadmapTree() {
   const params = useParams();
   const [root, setRoot] = useState<RoadmapItem | null>(null);
   const [rootFormOpen, setRootFormOpen] = useState(true);
-  const [openForms, setOpenForms] = useState<string[]>([]);
   const [expanded, setExpanded] = useState<string[]>([]);
 
   const [selectedIcon, setSelectedIcon] = useState("🚀");
@@ -21,6 +20,7 @@ export default function RoadmapTree() {
   const [activeIconParentId, setActiveIconParentId] = useState<string | null>(
     null,
   );
+  const [loading, setLoading] = useState(false);
 
   const toggleValue = (
     setter: React.Dispatch<React.SetStateAction<string[]>>,
@@ -61,269 +61,270 @@ export default function RoadmapTree() {
       return updated;
     });
 
-    setOpenForms((prev) => prev.filter((id) => id !== `new:${parent._id}`));
-
     setExpanded((prev) =>
       prev.includes(parent._id) ? prev : [...prev, parent._id],
     );
   };
 
-  useEffect(() => {
-    const fetchFullRoadmap = async () => {
-      if (!params?.roadmapID) return;
-      // setLoading(true);
+  const fetchFullRoadmap = async () => {
+    if (!params?.roadmapID) return;
+    setLoading(true);
 
-      try {
-        const response = await roadmapApi.getFullRoadmapByID(params?.roadmapID);
+    try {
+      const response = await roadmapApi.getFullRoadmapByID(params?.roadmapID);
 
-        if (response?.success) {
-          const {
-            _id,
-            title,
-            description,
-            icon,
-            total_nodes_count,
-            completed_nodes_count,
-            status,
-            accent_color,
-            category,
-            nodes,
-            type,
-            parent_id,
-            points,
-          } = response?.roadmap;
-          setRoot({
-            _id,
-            title,
-            description,
-            icon,
-            total_nodes_count,
-            completed_nodes_count,
-            status,
-            accent_color,
-            category,
-            type,
-            parent_id,
-            points,
-            nodes,
-          });
-        }
-      } catch (error) {
-        console.error("Failed to fetch full roadmap:", error);
-      } finally {
-        // setLoading(false);
+      if (response?.success) {
+        const {
+          _id,
+          title,
+          description,
+          icon,
+          total_nodes_count,
+          completed_nodes_count,
+          status,
+          accent_color,
+          category,
+          nodes,
+          type,
+          parent_id,
+          points,
+        } = response?.roadmap;
+        setRoot({
+          _id,
+          title,
+          description,
+          icon,
+          total_nodes_count,
+          completed_nodes_count,
+          status,
+          accent_color,
+          category,
+          type,
+          parent_id,
+          points,
+          nodes,
+        });
       }
-    };
+    } catch (error) {
+      console.error("Failed to fetch full roadmap:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
 
+  useEffect(() => {
     void fetchFullRoadmap();
   }, [params]);
+
+  // SEPARATION
+  const [activeNodeId, setActiveNodeId] = useState<string | null>(null);
+  const [activeFormType, setActiveFormType] = useState<
+    "edit" | "create" | null
+  >(null);
+  const [activeParent, setActiveParent] = useState<RoadmapItem | null>(null);
+  const [formTop, setFormTop] = useState(16);
+  const containerRef = useRef<HTMLDivElement | null>(null);
+
+  const updateFormPosition = (nodeId = activeNodeId) => {
+    if (!nodeId || !containerRef.current) return;
+    const nodeEl = containerRef.current.querySelector(
+      `[data-node-id="${nodeId}"]`,
+    ) as HTMLElement | null;
+
+    if (nodeEl && containerRef.current) {
+      const containerRect = containerRef.current.getBoundingClientRect();
+      const nodeRect = nodeEl.getBoundingClientRect();
+      const relativeTop = nodeRect.top - containerRect.top;
+      setFormTop(Math.max(16, relativeTop));
+    }
+  };
+
+  useLayoutEffect(() => {
+    updateFormPosition();
+  }, [activeNodeId, expanded]);
+
+  useEffect(() => {
+    const handleResize = () => updateFormPosition();
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [activeNodeId]);
+
+  const openFormForNode = (
+    nodeId: string,
+    formType: "edit" | "create",
+    parent: RoadmapItem | null,
+    targetEl?: HTMLElement | null,
+  ) => {
+    setActiveNodeId(nodeId);
+    setActiveFormType(formType);
+    setActiveParent(parent);
+
+    const nodeElement =
+      targetEl?.closest("[data-node-id]") ||
+      (containerRef.current?.querySelector(
+        `[data-node-id="${nodeId}"]`,
+      ) as HTMLElement | null);
+
+    if (nodeElement && containerRef.current) {
+      const containerRect = containerRef.current.getBoundingClientRect();
+      const nodeRect = nodeElement.getBoundingClientRect();
+      const relativeTop = nodeRect.top - containerRect.top;
+      setFormTop(Math.max(16, relativeTop));
+    }
+  };
+
+  const findNode = (
+    node: RoadmapItem | null,
+    id: string,
+  ): RoadmapItem | null => {
+    if (!node) return null;
+
+    if (node._id === id) return node;
+
+    for (const child of node.nodes || []) {
+      const result = findNode(child, id);
+      if (result) return result;
+    }
+
+    return null;
+  };
 
   const renderNode = (
     node: RoadmapItem,
     parent: RoadmapItem | null,
     depth: number,
   ): React.ReactNode => {
-    const formOpen = openForms.includes(node._id);
     const isExpanded = expanded.includes(node._id);
+
+    // FOR SEPARATION
+    const isActive = activeNodeId === node._id;
     const accent = node.accent_color || DEFAULT_ACCENT;
 
     return (
       <div key={node._id} className="min-w-0">
         {/* Compact node card */}
-        <article
-          className="w-[min(100%,350px)] overflow-hidden rounded-xl border border-white/10 bg-[#1d1d1d] transition-colors"
-          style={{
-            borderLeft: `3px solid ${accent}`,
-          }}
-        >
-          <div className="flex items-start gap-3 px-4 py-3.5">
-            <span className="shrink-0 text-lg">{node.icon || "🚀"}</span>
+        {loading ? (
+          <div className="w-80 rounded-2xl h-30 bg-gray-500/20 animate-pulse"></div>
+        ) : (
+          <>
+            <article
+              data-node-id={node._id}
+              className="w-[min(100%,250px)] overflow-hidden rounded-xl bg-[#1d1d1d]"
+              style={{
+                border: `1px solid ${isActive ? accent : "rgba(255,255,255,0.1)"}`,
+                boxShadow: isActive ? `0 0 0 1px ${accent}30` : "none",
+              }}
+            >
+              <div className="flex items-start justify-between px-4 py-3.5">
+                <div className="flex items-center gap-3">
+                  <span className="shrink-0 text-lg">{node.icon || "🚀"}</span>
 
-            <div className="min-w-0 flex-1">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => toggleValue(setOpenForms, node._id)}
-                  className="block max-w-full truncate text-left text-[12px] font-semibold text-white hover:text-indigo-300"
-                  title="Edit node"
-                >
-                  {node.title || "Untitled node"}
-                </button>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          openFormForNode(node._id, "edit", parent, e.currentTarget);
+                        }}
+                        className="block max-w-30 truncate text-left text-[12px] font-semibold text-white hover:text-indigo-300"
+                      >
+                        {node.title || "Untitled node"}
+                      </button>
 
-                {node.category && (
-                  <span className="inline-flex rounded-full border border-white/10 px-1 py-0.2 text-[10px] text-gray-400">
-                    {node.category}
+                      {node.category && (
+                        <span className="inline-flex rounded-full border border-white/10 px-1 py-0.2 text-[10px] text-gray-400">
+                          {node.category}
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                </div>
+                <div className="flex items-center">
+                  {node.type === "roadmap" && (
+                    <button
+                      type="button"
+                      onClick={() => toggleValue(setExpanded, node._id)}
+                      aria-label={
+                        isExpanded ? "Collapse children" : "Expand children"
+                      }
+                      className="shrink-0 rounded-md p-1.5 text-gray-300 hover:bg-white/10"
+                    >
+                      <span className="text-lg">
+                        {isExpanded ? (
+                          <ChevronDown size={13} />
+                        ) : (
+                          <ChevronRight size={13} />
+                        )}
+                      </span>
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      if (isActive) {
+                        setActiveNodeId(null);
+                        setActiveFormType(null);
+                        setActiveParent(null);
+                      } else {
+                        openFormForNode(node._id, "edit", parent, e.currentTarget);
+                      }
+                    }}
+                    className={`shrink-0 rounded-md py-0.5 px-1.5 text-sm ${isActive
+                        ? "text-white"
+                        : "text-gray-500 hover:bg-white/10 hover:text-white"
+                      }`}
+                  >
+                    {isActive ? "×" : "⋮"}
+                  </button>
+                </div>
+              </div>
+
+              {/* Add child */}
+              <div className="flex items-center justify-between border-t border-white/6 px-4 py-2">
+                {node.type === "roadmap" ? (
+                  <span className="text-[10px] text-gray-500">
+                    {node?.nodes?.length || 0} child
+                    {(node?.nodes?.length || 0) !== 1 ? "ren" : ""}
+                  </span>
+                ) : (
+                  <span className="text-[10px] text-gray-500">
+                    {node?.points?.length || 0} point
+                    {(node?.points?.length || 0) !== 1 ? "s" : ""}
                   </span>
                 )}
-              </div>
-
-              <div className="mt-2 text-[10px] text-gray-500">
-                {node.completed_nodes_count ?? 0}/{node.total_nodes_count ?? 0}{" "}
-                completed
-              </div>
-
-              <div className="mt-2 h-1 rounded-full bg-white/10">
-                <div
-                  className="h-full rounded-full transition-all"
-                  style={{
-                    width: `${
-                      node.total_nodes_count
-                        ? Math.min(
-                            100,
-                            (node.completed_nodes_count /
-                              node.total_nodes_count) *
-                              100,
-                          )
-                        : 0
-                    }%`,
-                    backgroundColor: accent,
-                  }}
-                />
-              </div>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => toggleValue(setExpanded, node._id)}
-              aria-label={isExpanded ? "Collapse children" : "Expand children"}
-              className="shrink-0 rounded-md p-1.5 text-gray-300 hover:bg-white/10"
-            >
-              <span className="text-lg">
-                {isExpanded ? (
-                  <ChevronDown size={13} />
-                ) : (
-                  <ChevronRight size={13} />
+                {node.type === "roadmap" && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      openFormForNode(node._id, "create", node, e.currentTarget);
+                    }}
+                    className="rounded-md text-[11px] text-indigo-300 hover:bg-indigo-500/10"
+                  >
+                    + Add child
+                  </button>
                 )}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => toggleValue(setOpenForms, node._id)}
-              aria-label={formOpen ? "Close form" : "Edit node"}
-              className={`shrink-0 rounded-md py-0.5 px-1.5 text-sm ${
-                formOpen
-                  ? "bg-indigo-500/15 text-indigo-300"
-                  : "text-gray-500 hover:bg-white/10 hover:text-white"
-              }`}
-            >
-              {formOpen ? "×" : "⋮"}
-            </button>
-          </div>
-
-          {/* Form visible only when toggled */}
-          {formOpen && (
-            <div className="border-t border-white/10 p-3">
-              <CreationForm
-                key={node._id}
-                parentId={parent?._id ?? null}
-                parentName={parent?.title ?? null}
-                initialData={node}
-                onCreated={(updated) => {
-                  setRoot((current) => {
-                    if (!current) return current;
-
-                    const update = (item: RoadmapItem): RoadmapItem => ({
-                      ...item,
-                      ...(item._id === updated._id ? updated : {}),
-                      nodes: item.nodes.map(update),
-                    });
-
-                    return update(current);
-                  });
-
-                  setOpenForms((prev) => prev.filter((id) => id !== node._id));
-                }}
-                onCancel={() =>
-                  setOpenForms((prev) => prev.filter((id) => id !== node._id))
-                }
-                // onOpenIconPicker={() => setIconPickerOpen(true)}
-                selectedIcon={node.icon || "🚀"}
-                // onIconChange={(icon) => {
-                //   setRoot((current) => {
-                //     if (!current) return current;
-
-                //     const update = (item: RoadmapItem): RoadmapItem => ({
-                //       ...item,
-                //       ...(item._id === node._id ? { icon } : {}),
-                //       children: item.children.map(update),
-                //     });
-
-                //     return update(current);
-                //   });
-                // }}
-              />
-            </div>
-          )}
-
-          {/* Add child */}
-          <div className="flex items-center justify-between border-t border-white/6 px-4 py-2">
-            <span className="text-[10px] text-gray-500">
-              {node?.nodes?.length || 0} child
-              {(node?.nodes?.length || 0) !== 1 ? "ren" : ""}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => toggleValue(setOpenForms, `new:${node._id}`)}
-              className="rounded-md text-[11px] text-indigo-300 hover:bg-indigo-500/10"
-            >
-              + Add child
-            </button>
-          </div>
-        </article>
-
-        {/* New child form */}
-        {openForms.includes(`new:${node._id}`) && (
-          <div className="mt-2 w-[min(100%,405px)] rounded-xl border border-indigo-500/20 bg-[#171717] p-3">
-            <div className="mb-3 flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveIconParentId(node._id);
-                  setIconPickerOpen(true);
-                }}
-                className="flex size-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-xl hover:bg-white/10"
-                title="Choose child icon"
-              >
-                {childIcons[node._id] || "🚀"}
-              </button>
-
-              <span className="text-xs text-gray-400">Choose child icon</span>
-            </div>
-
-            <CreationForm
-              key={node._id}
-              parentId={node._id}
-              parentName={node.title}
-              onCreated={(child) => createChild(node, child)}
-              onCancel={() =>
-                setOpenForms((prev) =>
-                  prev.filter((id) => id !== `new:${node._id}`),
-                )
-              }
-              selectedIcon={childIcons[node._id] || "🚀"}
-            />
-          </div>
-        )}
-
-        {/* Nested children, sequentially */}
-        {isExpanded && node.nodes.length > 0 && (
-          <div className="ml-4 mt-3 space-y-4 border-l border-white/10 pl-4 sm:ml-6 sm:pl-5">
-            {node.nodes.map((child) => (
-              <div key={child._id} className="relative">
-                <div className="absolute -left-4 top-5 w-4 border-t border-white/10 sm:-left-5 sm:w-5" />
-                {renderNode(child, node, depth + 1)}
               </div>
-            ))}
-          </div>
+            </article>
+
+            {/* Nested children, sequentially */}
+            {isExpanded && node.nodes.length > 0 && (
+              <div className="ml-4 mt-3 space-y-4 border-l border-white/10 pl-4 sm:ml-6 sm:pl-5">
+                {node.nodes.map((child) => (
+                  <div key={child._id} className="relative">
+                    <div className="absolute -left-4 top-5 w-4 border-t border-white/10 sm:-left-5 sm:w-5" />
+                    {renderNode(child, node, depth + 1)}
+                  </div>
+                ))}
+              </div>
+            )}
+          </>
         )}
       </div>
     );
   };
 
   return (
-    <div className="min-h-screen relative bg-[#111111] p-4 text-white">
+    <div className="min-h-screen relative bg-[#111111] text-white">
       <div className="w-full">
         {root && (
           <div className="flex items-center justify-between gap-3 absolute right-0 -top-18">
@@ -372,6 +373,8 @@ export default function RoadmapTree() {
                   setRootFormOpen(false);
                 }}
                 onCancel={() => setRootFormOpen(false)}
+                fetchFullRoadmap={fetchFullRoadmap}
+                setActiveNodeId={setActiveNodeId}
               />
             )}
             {!rootFormOpen && (
@@ -385,7 +388,149 @@ export default function RoadmapTree() {
             )}
           </div>
         ) : (
-          renderNode(root, null, 0)
+          <>
+            <div
+              ref={containerRef}
+              className="relative min-h-screen bg-[#111111] text-white overflow-x-hidden hide-scrollbar pb-60"
+            >
+              {/* Nodes layer */}
+              <div className="z-10 p-4">
+                {renderNode(root, null, 0)}
+              </div>
+
+              {/* Form panel */}
+              <div
+                style={{ top: `${formTop}px` }}
+                className={`absolute right-4 z-50 w-105 max-w-[calc(100vw-320px)] max-h-[85vh] flex flex-col rounded-2xl border border-white/10 bg-[#171717] shadow-2xl transition-[transform,opacity] duration-300 ease-in-out ${activeNodeId
+                    ? "translate-x-0 opacity-100 pointer-events-auto"
+                    : "translate-x-full opacity-0 pointer-events-none"
+                  }`}
+              >
+                {activeNodeId && (
+                  <div className="flex h-full flex-col overflow-y-auto">
+                    {/* Header */}
+                    <div className="flex items-center justify-between border-b border-white/10 px-5 py-4 shrink-0">
+                      <div>
+                        <h2 className="text-sm font-semibold text-white">
+                          {activeFormType === "edit"
+                            ? "Edit node"
+                            : "Create child node"}
+                        </h2>
+                        <p className="mt-1 text-xs text-gray-500">
+                          {activeFormType === "edit"
+                            ? findNode(root, activeNodeId)?.title
+                            : activeParent?.title}
+                        </p>
+                      </div>
+
+                      <button
+                        onClick={() => {
+                          setActiveNodeId(null);
+                          setActiveFormType(null);
+                          setActiveParent(null);
+                        }}
+                        className="rounded-lg p-2 text-gray-400 hover:bg-white/10"
+                      >
+                        ✕
+                      </button>
+                    </div>
+
+                    {/* Your existing CreationForm conditions */}
+                    {/* Form content */}
+                    <div className="flex-1 overflow-y-auto p-5">
+                      {/* EDIT NODE */}
+                      {activeFormType === "edit" && activeNodeId && (
+                        <CreationForm
+                          key={activeNodeId}
+                          parentId={activeParent?._id ?? null}
+                          parentName={activeParent?.title ?? null}
+                          initialData={findNode(root, activeNodeId)!}
+                          selectedIcon={
+                            findNode(root, activeNodeId)?.icon || "🚀"
+                          }
+                          onCreated={(updated) => {
+                            setRoot((current) => {
+                              if (!current) return current;
+
+                              const update = (
+                                item: RoadmapItem,
+                              ): RoadmapItem => ({
+                                ...item,
+                                ...(item._id === updated._id
+                                  ? {
+                                      ...updated,
+                                      nodes: item.nodes,
+                                    }
+                                  : {}),
+                                nodes: (item.nodes || []).map(update),
+                              });
+
+                              return update(current);
+                            });
+
+                            setActiveNodeId(null);
+                            setActiveFormType(null);
+                            setActiveParent(null);
+                          }}
+                          onCancel={() => {
+                            setActiveNodeId(null);
+                            setActiveFormType(null);
+                            setActiveParent(null);
+                          }}
+                          fetchFullRoadmap={fetchFullRoadmap}
+                          setActiveNodeId={setActiveNodeId}
+                        />
+                      )}
+
+                      {/* CREATE CHILD NODE */}
+                      {activeFormType === "create" && activeParent && (
+                        <>
+                          {/* Icon selection */}
+                          <div className="mb-4 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setActiveIconParentId(activeParent._id);
+                                setIconPickerOpen(true);
+                              }}
+                              className="flex size-10 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-xl hover:bg-white/10"
+                            >
+                              {childIcons[activeParent._id] || "🚀"}
+                            </button>
+
+                            <span className="text-xs text-gray-400">
+                              Choose child icon
+                            </span>
+                          </div>
+
+                          <CreationForm
+                            key={`new-${activeParent._id}`}
+                            parentId={activeParent._id}
+                            parentName={activeParent.title}
+                            selectedIcon={childIcons[activeParent._id] || "🚀"}
+                            onCreated={(child) => {
+                              createChild(activeParent, child);
+
+                              setActiveNodeId(null);
+                              setActiveFormType(null);
+                              setActiveParent(null);
+                            }}
+                            onCancel={() => {
+                              setActiveNodeId(null);
+                              setActiveFormType(null);
+                              setActiveParent(null);
+                            }}
+                            fetchFullRoadmap={fetchFullRoadmap}
+                            setActiveNodeId={setActiveNodeId}
+                          />
+                        </>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
         )}
 
         {iconPickerOpen && (

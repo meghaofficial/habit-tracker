@@ -1,6 +1,6 @@
 @import "tailwindcss";
-@import 'animate.css';
-@custom-variant light (&:is(.light, .light *)); 
+@import "animate.css";
+@custom-variant light (&:is(.light, .light *));
 
 @layer base {
   :root {
@@ -28,10 +28,10 @@ body {
   overflow-x: hidden;
 }
 
-.MuiChartsLegend-label{
+.MuiChartsLegend-label {
   color: white;
 }
-tspan{
+tspan {
   color: white !important;
 }
 
@@ -52,13 +52,13 @@ tspan{
   --color-lightCard: #ffffff;
   --color-lightBox: #e2e8f0;
   --color-lightSuccess: #16a34a;
-  --color-lightBorder: #E5E5E5;
+  --color-lightBorder: #e5e5e5;
 }
 
-.MuiChartsLegend-item:first-child{
+.MuiChartsLegend-item:first-child {
   margin-bottom: -10px;
 }
-.MuiChartsLegend-root{
+.MuiChartsLegend-root {
   margin-left: -10px !important;
 }
 .animate__fadeInDown {

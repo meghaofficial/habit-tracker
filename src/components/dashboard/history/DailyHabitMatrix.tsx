@@ -30,8 +30,6 @@ const DailyHabitMatrix = ({
   });
   const dateLogs: DateLogI[] = dateLogsData?.data?.dateLogs || [];
 
-  // console.log("dateLogs", dateLogs);
-
   return (
     <Card heading="" cardWidth="w-full">
       <div className="p-1 flex flex-col gap-5">

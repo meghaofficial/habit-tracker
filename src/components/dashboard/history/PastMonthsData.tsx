@@ -42,7 +42,7 @@ const PastMonthsData = ({
       </div>
 
       {/* Month list */}
-      <div className="h-86 overflow-y-auto px-3 py-3">
+      <div className="h-58 overflow-y-auto px-3 py-3">
         {sortedMonths.length > 0 ? (
           sortedMonths.map((month, index) => {
             const isActive = month._id === selectedMonthId;
@@ -53,9 +53,8 @@ const PastMonthsData = ({
               <div key={month._id}>
                 {showYear && (
                   <div
-                    className={`flex items-center gap-3 px-1 pb-2 ${
-                      index > 0 ? "pt-4" : "pt-1"
-                    }`}
+                    className={`flex items-center gap-3 px-1 pb-2 ${index > 0 ? "pt-4" : "pt-1"
+                      }`}
                   >
                     <span className="text-[9px] font-semibold tracking-wider text-gray-500">
                       {month.year}
@@ -68,17 +67,15 @@ const PastMonthsData = ({
                   type="button"
                   onClick={() => setSelectedMonthId(month._id)}
                   aria-pressed={isActive}
-                  className={`mb-1.5 flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60 ${
-                    isActive
-                      ? "border-indigo-400/25 bg-indigo-500/10"
-                      : "border-transparent hover:border-white/5 hover:bg-white/3"
-                  }`}
+                  className={`mb-1.5 flex w-full items-center gap-3 rounded-xl border px-3 py-3 text-left transition-colors duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-400/60 ${isActive
+                    ? "border-indigo-400/25 bg-indigo-500/10"
+                    : "border-transparent hover:border-white/5 hover:bg-white/3"
+                    }`}
                 >
                   <div className="min-w-0 flex-1">
                     <p
-                      className={`text-xs font-semibold ${
-                        isActive ? "text-indigo-100" : "text-gray-300"
-                      }`}
+                      className={`text-xs font-semibold ${isActive ? "text-indigo-100" : "text-gray-300"
+                        }`}
                     >
                       {monMap[month.month + 1]}
                     </p>
@@ -89,18 +86,16 @@ const PastMonthsData = ({
                   </div>
 
                   <span
-                    className={`shrink-0 text-[11px] font-semibold tabular-nums ${
-                      isActive ? "text-indigo-300" : "text-gray-500"
-                    }`}
+                    className={`shrink-0 text-[11px] font-semibold tabular-nums ${isActive ? "text-indigo-300" : "text-gray-500"
+                      }`}
                   >
                     {month.progress || "0"}%
                   </span>
 
                   <FiChevronRight
                     size={13}
-                    className={`shrink-0 ${
-                      isActive ? "text-indigo-400" : "text-gray-600"
-                    }`}
+                    className={`shrink-0 ${isActive ? "text-indigo-400" : "text-gray-600"
+                      }`}
                   />
                 </button>
               </div>

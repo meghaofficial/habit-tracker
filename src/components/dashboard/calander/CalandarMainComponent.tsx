@@ -3,6 +3,7 @@ import { type CalandarDataI } from "../../../types";
 import { axiosPrivate } from "../../../api/axios";
 import LeftDetails from "./LeftDetails";
 import RightCalandar from "./RightCalandar";
+import { LuCalendarDays } from "react-icons/lu";
 
 const CalandarMainComponent = () => {
   const [currentViewDate, setCurrentViewDate] = useState<Date>(new Date());
@@ -42,13 +43,13 @@ const CalandarMainComponent = () => {
           r.date
             ? new Date(r.date).getDate() === new Date()?.getDate()
             : {
-                id: "",
-                date: null,
-                status: "",
-                title: "",
-                description: "",
-                updatedAt: "",
-              },
+              id: "",
+              date: null,
+              status: "",
+              title: "",
+              description: "",
+              updatedAt: "",
+            },
         );
         setActiveData(initialState);
       }
@@ -65,28 +66,35 @@ const CalandarMainComponent = () => {
   }, [currentViewDate]);
 
   return (
-    <div className="flex flex-col-reverse lg:flex-row items-start sm:mt-4 mt-3 mb-3 sm:gap-4 gap-3 w-full">
-      <LeftDetails
-        activeData={activeData}
-        setActiveData={setActiveData}
-        setDataList={setDataList}
-        selectedDate={selectedDate}
-        formData={formData}
-        setFormData={setFormData}
-        toggleUpdate={toggleUpdate}
-        setToggleUpdate={setToggleUpdate}
-      />
-      <RightCalandar
-        setCurrentViewDate={setCurrentViewDate}
-        setSelectedDate={setSelectedDate}
-        setFormData={setFormData}
-        currentViewDate={currentViewDate}
-        selectedDate={selectedDate}
-        dataList={dataList}
-        setActiveData={setActiveData}
-        loading={loading}
-        setToggleUpdate={setToggleUpdate}
-      />
+    <div>
+      {/* header */}
+      <div className="flex items-center gap-3">
+        <LuCalendarDays className="text-indigo-400" size={25} />
+        <p className="font-bold text-[25px] playfair-display tracking-wide">Calendar</p>
+      </div>
+      <div className="flex flex-col-reverse lg:flex-row items-start sm:mt-4 mt-3 mb-3 sm:gap-4 gap-3 w-full">
+        <LeftDetails
+          activeData={activeData}
+          setActiveData={setActiveData}
+          setDataList={setDataList}
+          selectedDate={selectedDate}
+          formData={formData}
+          setFormData={setFormData}
+          toggleUpdate={toggleUpdate}
+          setToggleUpdate={setToggleUpdate}
+        />
+        <RightCalandar
+          setCurrentViewDate={setCurrentViewDate}
+          setSelectedDate={setSelectedDate}
+          setFormData={setFormData}
+          currentViewDate={currentViewDate}
+          selectedDate={selectedDate}
+          dataList={dataList}
+          setActiveData={setActiveData}
+          loading={loading}
+          setToggleUpdate={setToggleUpdate}
+        />
+      </div>
     </div>
   );
 };
