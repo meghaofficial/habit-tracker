@@ -142,6 +142,10 @@ function App() {
                     path="/roadmap"
                     element={isLogin ? <Dashboard /> : <HomePage />}
                   />
+                  <Route
+                    path="/roadmap/:id"
+                    element={isLogin ? <Dashboard /> : <HomePage />}
+                  />
 
                   <Route
                     path="/roadmap/create/:roadmapID"

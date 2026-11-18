@@ -1,16 +1,4 @@
 import { useState } from "react";
-// import {
-//   X,
-//   Database,
-//   ChevronDown,
-//   ChevronRight,
-//   Check,
-//   Trash2,
-//   Zap,
-//   FileText,
-//   Plus,
-//   ExternalLink,
-// } from "lucide-react";
 import {
   Database,
   BookOpen,
@@ -39,8 +27,6 @@ import {
 interface EditNodeProps {
   activeNodeID: string;
 }
-
-type Tab = "Details" | "Tasks" | "Resources" | "Settings";
 
 type Task = {
   id: string;

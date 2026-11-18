@@ -1,13 +1,21 @@
 import { roadmapDataTest } from "../../../staticData";
 import { Plus } from "lucide-react";
-import MiddleView from "./viewRoadmap/MiddleView";
-import { useState } from "react";
-import CreateRoadmap from "./viewRoadmap/CreateRoadmap";
-import EditNode from "./viewRoadmap/EditNode";
+import { useEffect, useState } from "react";
+import ViewRoadmap from "./viewRoadmap/ViewRoadmap";
+import { useNavigate, useParams } from "react-router-dom";
 
 const RoadmapMainComponent = () => {
   const [activeRoadmap, setActiveRoadmap] = useState("");
   const [activeNodeID, setActiveNodeID] = useState("");
+  const [showComp, setShowComp] = useState("");
+  const navigate = useNavigate();
+  const params = useParams();
+
+  useEffect(() => {
+    if (params?.id) {
+      setShowComp("VIEW");
+    }
+  }, [params]);
 
   return (
     <div className="w-full flex">
@@ -26,7 +34,7 @@ const RoadmapMainComponent = () => {
           <div className="flex flex-col h-[calc(100vh-170px)] overflow-y-auto">
             {roadmapDataTest.map((roadmap) => (
               <div
-                onClick={() => setActiveRoadmap(roadmap.id)}
+                onClick={() => navigate(`/roadmap/${roadmap.id}`)}
                 key={roadmap.id}
                 className={`group flex items-center gap-3 py-2.5 px-2 ps-4 border-b border-white/10 ${roadmap.id === activeRoadmap && "bg-white/4"} hover:bg-white/3 transition-all cursor-pointer`}
               >
@@ -98,8 +106,14 @@ const RoadmapMainComponent = () => {
         </div>
       </div>
 
+      {showComp === "VIEW" && (
+        <div className="w-[80%]">
+          <ViewRoadmap />
+        </div>
+      )}
+
       {/* mid */}
-      <div className="w-[55%]">
+      {/* <div className="w-[55%]">
         {activeRoadmap ? (
           <MiddleView setActiveNodeID={setActiveNodeID} />
         ) : (
@@ -112,12 +126,12 @@ const RoadmapMainComponent = () => {
             }}
           />
         )}
-      </div>
+      </div> */}
 
       {/* right */}
-      <div className="w-[25%]">
+      {/* <div className="w-[25%]">
         {activeRoadmap ? <EditNode activeNodeID={activeNodeID} /> : <></>}
-      </div>
+      </div> */}
     </div>
   );
 };
