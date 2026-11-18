@@ -1,90 +1,122 @@
-// import { useEffect, useState } from "react";
-// import RoadmapList from "./RoadmapList";
-// import RoadmapCreation from "./RoadmapCreation";
-// import { useParams } from "react-router-dom";
-// import ViewRoadmapStructure from "./ViewRoadmapStructure";
-// import type { RoadmapData } from "./types";
-// import TestingWhimsical from "./TestingWhimsical";
-// import { LuMap } from "react-icons/lu";
-
-import { LuMap } from "react-icons/lu";
-
-// const RoadmapMainComponent = () => {
-//   const params = useParams();
-
-//   const [currentView, setCurrentView] = useState<"list" | "create" | "view">(
-//     "list",
-//   );
-//   const [activeRoadmap, setActiveRoadmap] = useState<RoadmapData>({
-//     id: "",
-//     title: "",
-//     icon: "",
-//     category: "",
-//     color: "",
-//     description: "",
-//     nodes: [],
-//   });
-
-//   const splat = params["*"];
-//   const roadmapSteps = splat ? splat.split("/") : [];
-
-//   // useEffect(() => {
-//   //   if (
-//   //     params.parentID === "create" ||
-//   //     roadmapSteps[0] === "create" ||
-//   //     params.roadmapID
-//   //   ) {
-//   //     setCurrentView("create");
-//   //   } else if (params.parentID) {
-//   //     setCurrentView("view");
-//   //   } else {
-//   //     setCurrentView("list");
-//   //   }
-//   // }, [params.parentID, params["*"], params.roadmapID]);
-
-//   useEffect(() => {
-//     const pathSegments = params["*"]?.split("/").filter(Boolean) || [];
-//     const parentID = pathSegments[pathSegments.length - 1];
-
-//     if (
-//       parentID === "create" ||
-//       pathSegments[0] === "create" ||
-//       params.roadmapID
-//     ) {
-//       setCurrentView("create");
-//     } else if (parentID) {
-//       setCurrentView("view");
-//     } else {
-//       setCurrentView("list");
-//     }
-//   }, [params["*"], params.roadmapID]);
-
-//   return (
-//     <div className="w-full">
-//       <div className="flex items-center gap-3">
-//         <LuMap className="text-indigo-400" size={25} />
-//         <p className="font-bold text-[25px] playfair-display tracking-wide">Roadmap</p>
-//       </div>
-//       {/* <TestingWhimsical />  */}
-//       {/* {currentView === "list" && (
-//         <RoadmapList onAddNewRoadmap={() => setCurrentView("create")} />
-//       )}
-//       {currentView === "create" && <RoadmapCreation />}
-//       {currentView === "view" && <ViewRoadmapStructure />} */}
-//     </div>
-//   );
-// };
-
-// export default RoadmapMainComponent;
+import { roadmapDataTest } from "../../../staticData";
+import { Plus } from "lucide-react";
+import MiddleView from "./viewRoadmap/MiddleView";
+import { useState } from "react";
+import CreateRoadmap from "./viewRoadmap/CreateRoadmap";
+import EditNode from "./viewRoadmap/EditNode";
 
 const RoadmapMainComponent = () => {
+  const [activeRoadmap, setActiveRoadmap] = useState("");
+  const [activeNodeID, setActiveNodeID] = useState("");
+
   return (
-    <div className="w-full">
-      <div className="flex items-center gap-3">
-        <LuMap className="text-indigo-400" size={25} />
-        <p className="font-bold text-[25px] playfair-display tracking-wide">
-          Roadmap
-        </p>
+    <div className="w-full flex">
+      {/* left */}
+      <div className="w-[20%] border-r border-white/10 h-[calc(100vh-56px)] bg-[#101015]">
+        <div className="w-full">
+          {/* header */}
+          <div className="flex items-center justify-between px-4 py-3 pt-3.5 border-b border-white/10">
+            <h2 className="text-sm font-semibold text-white">My Roadmaps</h2>
+            <span className="text-[11px] text-gray-500">
+              {roadmapDataTest.length} roadmaps
+            </span>
+          </div>
+
+          {/* list */}
+          <div className="flex flex-col h-[calc(100vh-170px)] overflow-y-auto">
+            {roadmapDataTest.map((roadmap) => (
+              <div
+                onClick={() => setActiveRoadmap(roadmap.id)}
+                key={roadmap.id}
+                className={`group flex items-center gap-3 py-2.5 px-2 ps-4 border-b border-white/10 ${roadmap.id === activeRoadmap && "bg-white/4"} hover:bg-white/3 transition-all cursor-pointer`}
+              >
+                {/* Roadmap Icon */}
+                <div
+                  className={`w-7 h-7 shrink-0 rounded-lg ${roadmap.id === activeRoadmap ? "border-violet-500 bg-violet-500/10" : "border-violet-400/10 bg-violet-500/15"} border flex items-center justify-center overflow-hidden`}
+                >
+                  {roadmap.icon ? (
+                    <img
+                      src={roadmap.icon}
+                      alt={roadmap.name}
+                      className="w-4 h-4 object-contain"
+                    />
+                  ) : (
+                    <span className="text-violet-400 font-semibold">
+                      {roadmap.name.charAt(0)}
+                    </span>
+                  )}
+                </div>
+
+                {/* Roadmap Details */}
+                <div className="flex-1 min-w-0">
+                  <h3
+                    className={`text-[11px] font-semibold ${roadmap.id === activeRoadmap ? "text-violet-300" : "text-gray-100"} truncate`}
+                  >
+                    {roadmap.name}
+                  </h3>
+
+                  <p className="text-[10px] text-gray-400 mt-px">
+                    {roadmap.completed_tasks}/{roadmap.total_tasks} tasks
+                    completed
+                  </p>
+                </div>
+
+                {/* More Options */}
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    console.log("Options:", roadmap.id);
+                  }}
+                  className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-white/10 transition-all"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="18"
+                    height="18"
+                    viewBox="0 0 24 24"
+                    fill="currentColor"
+                  >
+                    <circle cx="12" cy="5" r="1.8" />
+                    <circle cx="12" cy="12" r="1.8" />
+                    <circle cx="12" cy="19" r="1.8" />
+                  </svg>
+                </button>
+              </div>
+            ))}
+          </div>
+
+          {/* button */}
+          <div className="p-3">
+            <button
+              onClick={() => setActiveRoadmap("")}
+              className="flex items-center cursor-pointer w-full justify-center gap-2 px-5 py-2 rounded-xl text-sm font-medium text-white bg-linear-to-b from-[#29243e] to-[#171525] border border-violet-400/80 transition-all duration-200 "
+            >
+              <Plus size={15} />
+              <span className="text-[13px]">Create Roadmap</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* mid */}
+      <div className="w-[55%]">
+        {activeRoadmap ? (
+          <MiddleView setActiveNodeID={setActiveNodeID} />
+        ) : (
+          <CreateRoadmap
+            onGenerate={(data) => {
+              console.log("Generate roadmap:", data);
+            }}
+            onCreateEmpty={() => {
+              console.log("Create empty roadmap");
+            }}
+          />
+        )}
+      </div>
+
+      {/* right */}
+      <div className="w-[25%]">
+        {activeRoadmap ? <EditNode activeNodeID={activeNodeID} /> : <></>}
       </div>
     </div>
   );

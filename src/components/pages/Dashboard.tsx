@@ -184,7 +184,8 @@ const Dashboard = () => {
             masterMenu={MASTER_MENU}
           />
 
-          <div className="p-4 lg:pl-18 lg:pr-6 overflow-x-hidden transition-all duration-300">
+          {/* p-4 lg:pl-18 lg:pr-6 */}
+          <div className="lg:pl-12 lg:pr-px overflow-x-hidden transition-all duration-300">
             {dashLoading || activeSubsLoading ? (
               <div className="flex items-center justify-center h-screen">
                 <PageLoader />
@@ -224,7 +225,8 @@ const Dashboard = () => {
                     Select your Plan
                   </p>
                   <p className="mb-8 text-center">
-                    To activate, please choose any active plan from the following.
+                    To activate, please choose any active plan from the
+                    following.
                   </p>
                   <div
                     className={`flex overflow-x-auto hide-scrollbar gap-3 ${showFree ? "grid-cols-1 sm:grid-cols-2 md:grid-cols-3" : "grid-cols-1"}`}
@@ -273,8 +275,9 @@ const Dashboard = () => {
                         </div>
 
                         <FiChevronDown
-                          className={`text-gray-400 transition-transform duration-200 ${mobileMenuOpen ? "rotate-180" : ""
-                            }`}
+                          className={`text-gray-400 transition-transform duration-200 ${
+                            mobileMenuOpen ? "rotate-180" : ""
+                          }`}
                         />
                       </button>
 
@@ -296,8 +299,11 @@ const Dashboard = () => {
                                 className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2.5 text-left text-[12px] transition ${isActive ? "bg-indigo-500/10 text-indigo-400" : "text-gray-400 hover:bg-white/5 hover:text-white light:hover:bg-black/5 light:hover:text-black"}`}
                               >
                                 <span
-                                  className={`text-[15px] ${isActive ? "text-indigo-400" : "text-gray-500"
-                                    }`}
+                                  className={`text-[15px] ${
+                                    isActive
+                                      ? "text-indigo-400"
+                                      : "text-gray-500"
+                                  }`}
                                 >
                                   {menuIcons[tab.key]}
                                 </span>
