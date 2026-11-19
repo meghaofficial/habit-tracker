@@ -1,21 +1,44 @@
 import { roadmapDataTest } from "../../../staticData";
-import { Plus } from "lucide-react";
+import { Pencil, Plus, Trash2 } from "lucide-react";
 import { useEffect, useState } from "react";
 import ViewRoadmap from "./viewRoadmap/ViewRoadmap";
-import { useNavigate, useParams } from "react-router-dom";
+import { useLocation, useNavigate, useParams } from "react-router-dom";
+import CreateRoadmap from "./createRoadmap/CreateRoadmap";
+import EditRoadmap from "./editRoadmap/EditRoadmap";
 
 const RoadmapMainComponent = () => {
   const [activeRoadmap, setActiveRoadmap] = useState("");
-  const [activeNodeID, setActiveNodeID] = useState("");
-  const [showComp, setShowComp] = useState("");
+  const [showComp, setShowComp] = useState("CREATE");
   const navigate = useNavigate();
   const params = useParams();
+  const location = useLocation();
+  const [openMenuId, setOpenMenuId] = useState<string | null>(null);
 
   useEffect(() => {
     if (params?.id) {
+      setActiveRoadmap(params?.id);
+      if (location.pathname.includes(`roadmap/${params?.id}/edit`)) {
+        setShowComp("EDIT");
+        return;
+      }
       setShowComp("VIEW");
+      return;
     }
-  }, [params]);
+    setShowComp("CREATE");
+    return;
+  }, [params, location.pathname]);
+
+  useEffect(() => {
+    const handleClickOutside = () => {
+      setOpenMenuId(null);
+    };
+
+    document.addEventListener("click", handleClickOutside);
+
+    return () => {
+      document.removeEventListener("click", handleClickOutside);
+    };
+  }, []);
 
   return (
     <div className="w-full flex">
@@ -70,25 +93,60 @@ const RoadmapMainComponent = () => {
                 </div>
 
                 {/* More Options */}
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    console.log("Options:", roadmap.id);
-                  }}
-                  className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-white/10 transition-all"
-                >
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="currentColor"
+                {/* More Options */}
+                <div className="relative">
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setOpenMenuId(
+                        openMenuId === roadmap.id ? null : roadmap.id,
+                      );
+                    }}
+                    className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-white/10 transition-all"
                   >
-                    <circle cx="12" cy="5" r="1.8" />
-                    <circle cx="12" cy="12" r="1.8" />
-                    <circle cx="12" cy="19" r="1.8" />
-                  </svg>
-                </button>
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      width="18"
+                      height="18"
+                      viewBox="0 0 24 24"
+                      fill="currentColor"
+                    >
+                      <circle cx="12" cy="5" r="1.8" />
+                      <circle cx="12" cy="12" r="1.8" />
+                      <circle cx="12" cy="19" r="1.8" />
+                    </svg>
+                  </button>
+
+                  {/* Dropdown Menu */}
+                  {openMenuId === roadmap.id && (
+                    <div
+                      onClick={(e) => e.stopPropagation()}
+                      className="absolute right-0 top-full mt-1 w-36 bg-[#1b1c27] border border-white/10 rounded-lg shadow-xl z-50 py-1"
+                    >
+                      <button
+                        onClick={() => {
+                          setOpenMenuId(null);
+                          navigate(`/roadmap/${roadmap.id}/edit`);
+                        }}
+                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-gray-200 hover:bg-white/10 transition-colors"
+                      >
+                        <Pencil size={14} />
+                        Edit
+                      </button>
+
+                      <button
+                        onClick={() => {
+                          setOpenMenuId(null);
+                          console.log("Delete:", roadmap.id);
+                        }}
+                        className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 transition-colors"
+                      >
+                        <Trash2 size={14} />
+                        Delete
+                      </button>
+                    </div>
+                  )}
+                </div>
               </div>
             ))}
           </div>
@@ -96,7 +154,7 @@ const RoadmapMainComponent = () => {
           {/* button */}
           <div className="p-3">
             <button
-              onClick={() => setActiveRoadmap("")}
+              onClick={() => navigate(`/roadmap`)}
               className="flex items-center cursor-pointer w-full justify-center gap-2 px-5 py-2 rounded-xl text-sm font-medium text-white bg-linear-to-b from-[#29243e] to-[#171525] border border-violet-400/80 transition-all duration-200 "
             >
               <Plus size={15} />
@@ -106,32 +164,22 @@ const RoadmapMainComponent = () => {
         </div>
       </div>
 
+      {/* right */}
       {showComp === "VIEW" && (
         <div className="w-[80%]">
           <ViewRoadmap />
         </div>
       )}
-
-      {/* mid */}
-      {/* <div className="w-[55%]">
-        {activeRoadmap ? (
-          <MiddleView setActiveNodeID={setActiveNodeID} />
-        ) : (
-          <CreateRoadmap
-            onGenerate={(data) => {
-              console.log("Generate roadmap:", data);
-            }}
-            onCreateEmpty={() => {
-              console.log("Create empty roadmap");
-            }}
-          />
-        )}
-      </div> */}
-
-      {/* right */}
-      {/* <div className="w-[25%]">
-        {activeRoadmap ? <EditNode activeNodeID={activeNodeID} /> : <></>}
-      </div> */}
+      {showComp === "CREATE" && (
+        <div className="w-[80%]">
+          <CreateRoadmap />
+        </div>
+      )}
+      {showComp === "EDIT" && (
+        <div className="w-[80%]">
+          <EditRoadmap />
+        </div>
+      )}
     </div>
   );
 };

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Share2,
   Pencil,
@@ -151,9 +151,9 @@ const ViewRoadmap = () => {
   const inProgressNodeRef = useRef<HTMLDivElement>(null);
   const mainContainerRef = useRef<HTMLDivElement>(null);
 
-  const activeMilestoneId = milestones.find(
-    (node) => node.status === "In Progress",
-  )?.id;
+  // const activeMilestoneId = milestones.find(
+  //   (node) => node.status === "In Progress",
+  // )?.id;
 
   useEffect(() => {
     if (activeTab !== "Roadmap") return;

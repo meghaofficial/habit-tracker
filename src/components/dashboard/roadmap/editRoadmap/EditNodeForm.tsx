@@ -24,7 +24,7 @@ import {
   Plus,
 } from "lucide-react";
 
-interface EditNodeProps {
+interface EditNodeFormProps {
   activeNodeID: string;
 }
 
@@ -124,8 +124,8 @@ const accentColors = [
   { name: "Cyan", value: "#22D3EE" },
 ];
 
-const EditNode = ({ activeNodeID }: EditNodeProps) => {
-  const [activeTab, setActiveTab] = useState("Tasks");
+const EditNodeForm = ({ activeNodeID }: EditNodeFormProps) => {
+  const [activeTab, setActiveTab] = useState("Details");
 
   const [nodeData, setNodeData] = useState<NodeData>(initialNodeData);
 
@@ -146,7 +146,7 @@ const EditNode = ({ activeNodeID }: EditNodeProps) => {
   };
 
   const completedTasks = nodeData.tasks.filter((task) => task.completed).length;
-  const tabs = ["Tasks", "Details", "Resources", "Settings"];
+  const tabs = ["Details", "Tasks", "Resources", "Settings"];
 
   const selectedColor =
     accentColors.find((color) => color.name === nodeData.accentColor)?.value ||
@@ -340,7 +340,6 @@ const EditNode = ({ activeNodeID }: EditNodeProps) => {
               </div>
 
               {/* Icon and Accent Color */}
-
               <div className="grid grid-cols-2 gap-4">
                 {/* ICON PICKER */}
                 <div>
@@ -713,7 +712,7 @@ const EditNode = ({ activeNodeID }: EditNodeProps) => {
               </div>
 
               <div className="space-y-4">
-                {/* <div className="p-3 rounded-lg bg-[#191a24] border border-white/10">
+                <div className="p-3 rounded-lg bg-[#191a24] border border-white/10">
                   <p className="text-xs font-medium">Task completion</p>
                   <p className="text-[11px] text-gray-400 mt-1">
                     {completedTasks} of {nodeData.tasks.length} tasks completed.
@@ -734,7 +733,7 @@ const EditNode = ({ activeNodeID }: EditNodeProps) => {
                     <option>Visible</option>
                     <option>Hidden</option>
                   </select>
-                </div> */}
+                </div>
 
                 <button
                   type="button"
@@ -774,4 +773,4 @@ const EditNode = ({ activeNodeID }: EditNodeProps) => {
   );
 };
 
-export default EditNode;
+export default EditNodeForm;

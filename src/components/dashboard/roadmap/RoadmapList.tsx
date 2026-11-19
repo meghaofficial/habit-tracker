@@ -168,7 +168,7 @@ export default function RoadmapList({ onAddNewRoadmap }: RoadmapListProps) {
               type="button"
               onClick={() => {
                 onAddNewRoadmap();
-                navigate("/roadmap/create");
+                navigate("/roadmap");
               }}
               className="inline-flex shrink-0 items-center gap-2 self-start rounded-xl bg-indigo-500 px-4 py-2.5 text-xs font-semibold text-white shadow-md shadow-indigo-600/20 transition active:scale-95 sm:self-auto cursor-pointer"
             >

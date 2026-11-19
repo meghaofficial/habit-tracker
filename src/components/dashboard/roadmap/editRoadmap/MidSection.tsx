@@ -1,8 +1,8 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { type Dispatch, type SetStateAction } from "react";
 import { fullStackRoadmap } from "../../../../staticData";
 import RoadmapTree from "./RoadmapTree";
 
-const MiddleView = ({
+const MidSection = ({
   setActiveNodeID,
 }: {
   setActiveNodeID: Dispatch<SetStateAction<string>>;
@@ -99,9 +99,9 @@ const MiddleView = ({
 
         {/* Action Buttons */}
         <div className="flex items-center gap-2 shrink-0">
-          {/* <button
+          <button
             // onClick={onPreview}
-            className="flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
+            className="flex items-center gap-1 px-2 py-1 rounded-lg text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
           >
             <svg
               width="16"
@@ -113,12 +113,15 @@ const MiddleView = ({
               strokeLinecap="round"
               strokeLinejoin="round"
             >
-              <path d="m8 5 12 7-12 7z" />
+              <path d="M12 5v14M5 12h14" />
             </svg>
-            Preview
-          </button> */}
+            <span className="text-[12px]">Add Node</span>
+          </button>
 
-          <button className="flex items-center gap-1 px-2 py-1 rounded-lg text-sm font-medium text-white bg-violet-600 border border-violet-400/40 hover:bg-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.2)] transition-all">
+          <button
+            className="flex items-center gap-1 px-2 py-1 rounded-lg text-sm font-medium text-white bg-violet-600 border border-violet-400/40 hover:bg-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.2)] transition-all"
+            onClick={() => setActiveNodeID("")}
+          >
             <svg
               width="16"
               height="16"
@@ -140,18 +143,9 @@ const MiddleView = ({
       <RoadmapTree
         roadmap={fullStackRoadmap}
         setActiveNodeID={setActiveNodeID}
-        onNodeClick={(node: any) => {
-          console.log("Open node:", node.node_id);
-        }}
-        onEditNode={(node: any) => {
-          console.log("Edit node:", node);
-        }}
-        onDeleteNode={(node: any) => {
-          console.log("Delete node:", node.node_id);
-        }}
       />
     </div>
   );
 };
 
-export default MiddleView;
+export default MidSection;

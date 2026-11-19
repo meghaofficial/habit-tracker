@@ -1,67 +1,24 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
 import {
-  Globe,
-  Code,
-  Layout,
-  Cpu,
-  Zap,
-  GitBranch,
-  Box,
-  Server,
-  Database,
-  Shield,
-  CheckCircle,
-  Cloud,
-  BookOpen,
-  Check,
-  GripVertical,
-  Pencil,
-  Trash2,
-  Flag,
-} from "lucide-react";
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type SetStateAction,
+} from "react";
+import { Zap, BookOpen, Check, GripVertical, Flag } from "lucide-react";
 import type { Roadmap, RoadmapNode } from "../../../../staticData";
-
-const iconMap = {
-  globe: Globe,
-  code: Code,
-  layout: Layout,
-  cpu: Cpu,
-  zap: Zap,
-  "git-branch": GitBranch,
-  box: Box,
-  server: Server,
-  database: Database,
-  shield: Shield,
-  "check-circle": CheckCircle,
-  cloud: Cloud,
-};
+import { motion, Reorder, useDragControls } from "framer-motion";
 
 const RoadmapTree = ({
   roadmap,
   setActiveNodeID,
-  onEditNode,
-  onDeleteNode,
-  onNodeClick,
 }: {
   roadmap: Roadmap;
   setActiveNodeID: Dispatch<SetStateAction<string>>;
-  onEditNode: any;
-  onDeleteNode: any;
-  onNodeClick: any;
 }) => {
-  const [hoveredNode, setHoveredNode] = useState<string | null>(null);
+  // const [hoveredNode, setHoveredNode] = useState<string | null>(null);
 
   const nodes = roadmap?.nodes || [];
-
-  // const getProgress = (tasks = []) => {
-  //   if (!tasks.length) return 0;
-
-  //   const completed = tasks.filter(
-  //     (task) => task.completed
-  //   ).length;
-
-  //   return Math.round((completed / tasks.length) * 100);
-  // };
 
   const getNodeStatus = (progress: any) => {
     if (progress === 100) return "completed";
@@ -97,6 +54,60 @@ const RoadmapTree = ({
     }
   };
 
+  // Reordering logic
+
+  const [orderedNodes, setOrderedNodes] = useState<RoadmapNode[]>(nodes);
+
+  const [draggedNodeID, setDraggedNodeID] = useState<string | null>(null);
+  const [highlightedNodeID, setHighlightedNodeID] = useState<string | null>(
+    null,
+  );
+
+  const draggedIndexRef = useRef<number>(-1);
+
+  useEffect(() => {
+    setOrderedNodes(nodes);
+  }, [nodes]);
+
+  const canDragNode = (status: string) => status === "pending";
+
+  const handleReorder = (newOrder: RoadmapNode[]) => {
+    const draggedID = draggedNodeID;
+
+    if (draggedID) {
+      const newIndex = newOrder.findIndex((node) => node.node_id === draggedID);
+
+      const oldIndex = draggedIndexRef.current;
+
+      // Highlight the node next to the dragged node
+      if (newIndex > oldIndex) {
+        setHighlightedNodeID(newOrder[newIndex - 1]?.node_id ?? null);
+      } else if (newIndex < oldIndex) {
+        setHighlightedNodeID(newOrder[newIndex + 1]?.node_id ?? null);
+      }
+
+      draggedIndexRef.current = newIndex;
+    }
+
+    setOrderedNodes(newOrder);
+  };
+
+  const handleNodeDragStart = (nodeID: string) => {
+    const index = orderedNodes.findIndex((node) => node.node_id === nodeID);
+
+    draggedIndexRef.current = index;
+    setDraggedNodeID(nodeID);
+  };
+
+  const handleNodeDragEnd = () => {
+    setDraggedNodeID(null);
+    setHighlightedNodeID(null);
+    draggedIndexRef.current = -1;
+
+    // Persist the new order here when your API is ready.
+    // onReorderNodes?.(orderedNodes);
+  };
+
   return (
     <div className="relative w-full hide-scrollbar overflow-y-auto py-5 px-10 h-[calc(100vh-180px)]">
       {/* Background Dots */}
@@ -121,157 +132,180 @@ const RoadmapTree = ({
         <div className="absolute left-1/2 top-4 bottom-5 w-0.5 -translate-x-1/2 bg-linear-to-b from-violet-500 via-violet-400/60 to-violet-600 z-0" />
 
         {/* Nodes */}
-        <div className="relative z-10 flex flex-col gap-5">
-          {nodes.map((node: RoadmapNode, index) => {
-            // const progress = getProgress(node.tasks);
+        <Reorder.Group
+          axis="y"
+          values={orderedNodes}
+          onReorder={handleReorder}
+          className="relative z-10 flex flex-col gap-5 list-none p-0 m-0"
+        >
+          {orderedNodes.map((node: RoadmapNode, index) => {
             const progress = index === 0 ? 100 : index === 1 ? 50 : 0;
             const status = getNodeStatus(progress);
             const styles = getNodeStyles(status);
+
+            // const isLeft = nodeSides.get(node.node_id) ?? true;
             const isLeft = index % 2 === 0;
 
-            // const Icon =
-            //   iconMap[node.node_icon] || BookOpen;
+            const isDraggable = canDragNode(status);
+            const isDragging = draggedNodeID === node.node_id;
+            const isHighlighted = highlightedNodeID === node.node_id;
+
             const Icon = BookOpen;
 
             return (
-              <div
+              <SortableNode
                 key={node.node_id}
-                className="relative grid grid-cols-[1fr_40px_1fr] items-center min-h-37.5"
+                node={node}
+                disabled={!isDraggable}
+                onDragStart={() => handleNodeDragStart(node.node_id)}
+                onDragEnd={handleNodeDragEnd}
               >
-                {/* Node Card */}
-                <div
-                  className={`
-                    relative
-                    ${isLeft ? "col-start-1" : "col-start-3"}
-                    ${styles.border}
-                    ${styles.glow}
-                    border
-                    rounded-xl
-                    bg-[#12131d]
-                    p-3
-                    cursor-pointer
-                    transition-all duration-300
-                    hover:-translate-y-0.5
-                  `}
-                  onMouseEnter={() =>
-                    // setHoveredNode(node.node_id)
-                    setHoveredNode("node-02")
-                  }
-                  onMouseLeave={() => setHoveredNode(null)}
-                  onClick={() => setActiveNodeID(node.node_id)}
-                >
-                  {/* Hover Actions */}
-                  {hoveredNode === node.node_id && (
-                    <div
-                      className="absolute right-2 top-2 flex items-center gap-1 bg-[#1c1c29] border border-white/10 rounded-lg p-1 z-30"
-                      onClick={(e) => e.stopPropagation()}
-                    >
-                      <button
-                        className="p-1 hover:bg-white/10 rounded text-gray-400"
-                        title="Reorder"
-                      >
-                        <GripVertical size={14} />
-                      </button>
-
-                      <button
-                        onClick={() => onEditNode?.(node)}
-                        className="p-1 hover:bg-white/10 rounded text-gray-400 hover:text-white"
-                        title="Edit"
-                      >
-                        <Pencil size={14} />
-                      </button>
-
-                      <button
-                        onClick={() => onDeleteNode?.(node)}
-                        className="p-1 hover:bg-red-500/10 rounded text-gray-400 hover:text-red-400"
-                        title="Delete"
-                      >
-                        <Trash2 size={14} />
-                      </button>
-                    </div>
-                  )}
-
-                  <div className="flex gap-3">
-                    {/* Icon */}
-                    <div
+                {(startDrag) => (
+                  <div className="relative grid grid-cols-[1fr_40px_1fr] items-center min-h-37.5">
+                    {/* Node Card */}
+                    <motion.div
+                      layout="position"
+                      animate={{
+                        opacity: isDragging ? 0.6 : 1,
+                        scale: isDragging ? 1.02 : 1,
+                      }}
                       className={`
-                        w-10 h-10 shrink-0 rounded-lg
-                        flex items-center justify-center
-                        border border-white/10
-                        ${styles.icon}
-                      `}
+                relative
+                ${isLeft ? "col-start-1" : "col-start-3"}
+                ${styles.border}
+                ${styles.glow}
+                border rounded-xl bg-[#12131d] p-3
+                cursor-pointer transition-colors duration-200
+              `}
+                      // onMouseEnter={() => setHoveredNode(node.node_id)}
+                      // onMouseLeave={() => setHoveredNode(null)}
+                      onClick={() => setActiveNodeID(node.node_id)}
                     >
-                      <Icon size={20} />
-                    </div>
+                      {/* Drag Handle */}
+                      <button
+                        type="button"
+                        onPointerDown={(e) => {
+                          e.stopPropagation();
 
-                    {/* Content */}
-                    <div className="flex-1 min-w-0">
-                      <h3 className="text-[12px] font-semibold text-white">
-                        {node.node_name}
-                      </h3>
+                          if (isDraggable) {
+                            startDrag(e);
+                          }
+                        }}
+                        onClick={(e) => e.stopPropagation()}
+                        title={
+                          isDraggable
+                            ? "Drag to reorder"
+                            : "Only not-started nodes can be reordered"
+                        }
+                        className={`
+                  absolute right-2 top-2 z-30
+                  p-1.5 rounded-lg bg-[#1c1c29]
+                  border border-white/10 transition-colors
+                  ${
+                    isDraggable
+                      ? "text-gray-400 hover:text-violet-300 cursor-grab active:cursor-grabbing"
+                      : "text-gray-600 cursor-not-allowed opacity-50"
+                  }
+                `}
+                      >
+                        <GripVertical size={15} />
+                      </button>
 
-                      <p className="text-[11px] text-gray-300 mt-1">
-                        {node.tasks?.length || 0} tasks
-                      </p>
-
-                      <p className="text-[10px] text-gray-400 mt-2 leading-relaxed line-clamp-1">
-                        {node.node_description}
-                      </p>
-
-                      {/* Progress */}
-                      <div className="flex items-center gap-2 mt-3">
-                        <div className="flex-1 h-1.5 rounded-full bg-gray-700/70 overflow-hidden">
-                          <div
-                            className={`h-full rounded-full ${styles.progress} transition-all duration-500`}
-                            style={{ width: `${progress}%` }}
-                          />
+                      <div className="flex gap-3">
+                        {/* Icon */}
+                        <div
+                          className={`
+                    w-10 h-10 shrink-0 rounded-lg
+                    flex items-center justify-center
+                    border border-white/10 ${styles.icon}
+                  `}
+                        >
+                          <Icon size={20} />
                         </div>
 
-                        <span className="text-[11px] font-medium text-white">
-                          {progress}%
-                        </span>
+                        {/* Content */}
+                        <div className="flex-1 min-w-0 pr-5">
+                          <h3 className="text-[12px] font-semibold text-white">
+                            {node.node_name}
+                          </h3>
+
+                          <p className="text-[11px] text-gray-300 mt-1">
+                            {node.tasks?.length || 0} tasks
+                          </p>
+
+                          <p className="text-[10px] text-gray-400 mt-2 leading-relaxed line-clamp-1">
+                            {node.node_description}
+                          </p>
+
+                          {/* Progress */}
+                          <div className="flex items-center gap-2 mt-3">
+                            <div className="flex-1 h-1.5 rounded-full bg-gray-700/70 overflow-hidden">
+                              <div
+                                className={`h-full rounded-full ${styles.progress}`}
+                                style={{ width: `${progress}%` }}
+                              />
+                            </div>
+
+                            <span className="text-[11px] font-medium text-white">
+                              {progress}%
+                            </span>
+                          </div>
+                        </div>
                       </div>
+                    </motion.div>
+
+                    {/* Central Circle */}
+                    <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 z-20">
+                      <motion.div
+                        animate={{
+                          scale: isHighlighted ? 1.45 : 1,
+                          boxShadow: isHighlighted
+                            ? "0 0 0 6px rgba(139,92,246,0.2), 0 0 22px rgba(139,92,246,0.9)"
+                            : "0 0 0 0px rgba(139,92,246,0)",
+                        }}
+                        transition={{
+                          type: "spring",
+                          stiffness: 400,
+                          damping: 22,
+                        }}
+                        className={`
+                  w-5 h-5 rounded-full
+                  flex items-center justify-center border-2
+                  ${
+                    isHighlighted
+                      ? "bg-violet-500 border-violet-300"
+                      : status === "completed"
+                        ? "bg-emerald-500 border-emerald-400"
+                        : status === "in-progress"
+                          ? "bg-violet-600 border-violet-400"
+                          : "bg-[#101018] border-gray-300"
+                  }
+                `}
+                      >
+                        {isHighlighted ? (
+                          <Check size={12} className="text-white" />
+                        ) : status === "completed" ? (
+                          <Check size={12} className="text-white" />
+                        ) : status === "in-progress" ? (
+                          <Zap size={12} className="text-white" />
+                        ) : null}
+                      </motion.div>
                     </div>
+
+                    {/* Horizontal Connection */}
+                    <div
+                      className={`
+                absolute top-1/2 h-[2px]
+                ${isHighlighted ? "bg-violet-400" : "bg-violet-400/50"}
+                ${isLeft ? "left-[calc(50%-20px)] w-5" : "left-1/2 w-5"}
+              `}
+                    />
                   </div>
-                </div>
-
-                {/* Connector */}
-                <div className="absolute left-1/2 top-1/2 -translate-y-1/2 -translate-x-1/2 z-20">
-                  <div
-                    className={`
-                      w-5 h-5 rounded-full
-                      flex items-center justify-center
-                      border-2
-                      ${
-                        status === "completed"
-                          ? "bg-emerald-500 border-emerald-400"
-                          : status === "in-progress"
-                            ? "bg-violet-600 border-violet-400"
-                            : "bg-[#101018] border-gray-300"
-                      }
-                    `}
-                  >
-                    {status === "completed" && (
-                      <Check size={12} className="text-white" />
-                    )}
-
-                    {status === "in-progress" && (
-                      <Zap size={12} className="text-white" />
-                    )}
-                  </div>
-                </div>
-
-                {/* Horizontal Connection */}
-                <div
-                  className={`
-                    absolute top-1/2 h-[2px] bg-violet-400/50
-                    ${isLeft ? "left-[calc(50%-20px)] w-5" : "left-1/2 w-5"}
-                  `}
-                />
-              </div>
+                )}
+              </SortableNode>
             );
           })}
-        </div>
+        </Reorder.Group>
 
         {/* FINISH */}
         <div className="relative z-20 flex justify-center mt-6">
@@ -282,6 +316,59 @@ const RoadmapTree = ({
         </div>
       </div>
     </div>
+  );
+};
+
+interface SortableNodeProps {
+  node: RoadmapNode;
+  disabled: boolean;
+  children: (startDrag: (e: React.PointerEvent) => void) => React.ReactNode;
+  onDragStart: () => void;
+  onDragEnd: () => void;
+}
+
+const SortableNode = ({
+  node,
+  disabled,
+  children,
+  onDragStart,
+  onDragEnd,
+}: SortableNodeProps) => {
+  const controls = useDragControls();
+
+  return (
+    <Reorder.Item
+      value={node}
+      drag="y"
+      dragListener={false}
+      dragControls={controls}
+      layout="position"
+      onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
+      whileDrag={{
+        scale: 1.02,
+        zIndex: 50,
+        boxShadow: "0 12px 35px rgba(139,92,246,0.2)",
+      }}
+      transition={{
+        layout: {
+          type: "spring",
+          stiffness: 320,
+          damping: 30,
+          mass: 0.8,
+        },
+      }}
+      className="relative list-none"
+      style={{
+        touchAction: "pan-y",
+      }}
+    >
+      {children((e) => {
+        if (!disabled) {
+          controls.start(e);
+        }
+      })}
+    </Reorder.Item>
   );
 };
 
