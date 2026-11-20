@@ -6,7 +6,6 @@ import type { DashboardI } from "../../../types";
 import DailyHabitMatrix from "./DailyHabitMatrix";
 import TargetHistory from "./TargetHistory";
 import MonthlyNoteHistory from "./MonthlyNoteHistory";
-import { HistoryIcon } from "lucide-react";
 
 const HistoryMainComponent = ({ monthDashID }: { monthDashID: string }) => {
   const [monthsData, setMonthsData] = useState<DashboardI[]>([]);
@@ -52,11 +51,6 @@ const HistoryMainComponent = ({ monthDashID }: { monthDashID: string }) => {
 
   return (
     <>
-      {/* header */}
-      <div className="flex items-center gap-3">
-        <HistoryIcon className="text-indigo-400" />
-        <p className="font-bold text-[25px] playfair-display tracking-wide">History</p>
-      </div>
       {loading ? (
         <div className="flex flex-col lg:flex-row items-start mt-4 mb-6 gap-4 w-full text-white">
           <div className="w-full lg:w-[28%] flex flex-col gap-4">
@@ -86,7 +80,6 @@ const HistoryMainComponent = ({ monthDashID }: { monthDashID: string }) => {
             {/* Right Content Area: Month Details */}
             {monthsData?.length > 0 ? (
               <div className="w-full lg:w-[72%] flex flex-col gap-4">
-
                 {monthsData?.length > 0 ? (
                   <PerformanceSummary
                     selectedMonth={selectedMonth}

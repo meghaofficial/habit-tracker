@@ -72,7 +72,7 @@ const NavigationBar = () => {
             {location.pathname !== "/settings" && (
               <div
                 onClick={() => navigate("/settings")}
-                className="cursor-pointer shadow-lg playfair-display flex items-center justify-center gap-px bg-violet-600 text-[12px] p-1.5 hover:bg-violet-600/90 rounded-full"
+                className="cursor-pointer shadow-lg h-8 w-8 playfair-display flex items-center justify-center gap-px bg-violet-600 text-[12px] p-1.5 hover:bg-violet-600/90 rounded-full"
               >
                 <span>
                   {user.username

@@ -23,7 +23,7 @@ const Targets = ({ monthDashID }: { monthDashID: string }) => {
   const currMonth = monMap[currDate.getMonth() + 1];
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-3">
+    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 mb-4">
       {/* Monthly Targets */}
       <motion.div
         initial={{ opacity: 0, y: 16 }}

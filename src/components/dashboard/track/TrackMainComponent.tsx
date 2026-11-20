@@ -20,7 +20,6 @@ import { useEffect, useState } from "react";
 import HabitProgress from "./habit_section/HabitProgress";
 import MobileDashboardDetails from "./mobile_view/MobileDashboardDetails";
 import TaskSheet from "./TaskSheet";
-import { LuListChecks } from "react-icons/lu";
 
 const TrackMainComponent = ({
   dashboardData,
@@ -88,14 +87,8 @@ const TrackMainComponent = ({
   const hasWeek5 = totalD > 28;
 
   return (
-    <div className="pb-3">
-      {/* header */}
-      <div className="flex items-center gap-3">
-        <LuListChecks className="text-indigo-400" size={25} />
-        <p className="font-bold text-[25px] playfair-display tracking-wide">Dashboard</p>
-      </div>
+    <div className="pb-4">
       <div className="sm:flex hidden gap-4 mt-4 relative">
-
         {/* left detail */}
         <div className="bg-black/20 border border-white/10 w-[19.5%] backdrop-blur-2xl light:bg-lightCard light:border-lightBorder rounded-2xl overflow-x-hidden absolute p-3 flex flex-col justify-between h-43">
           <div className="h-full flex flex-col justify-between">
@@ -167,7 +160,7 @@ const TrackMainComponent = ({
                   {Math.round(
                     ((getTodayProgress().count || 0) /
                       (taskList?.length || 1)) *
-                    100,
+                      100,
                   )}
                   %
                 </span>
@@ -186,10 +179,11 @@ const TrackMainComponent = ({
                 <div
                   className="h-full rounded-full bg-violet-500"
                   style={{
-                    width: `${taskList?.length
-                      ? (getTodayProgress().count / taskList.length) * 100
-                      : 0
-                      }%`,
+                    width: `${
+                      taskList?.length
+                        ? (getTodayProgress().count / taskList.length) * 100
+                        : 0
+                    }%`,
                   }}
                 />
               </div>
@@ -204,7 +198,7 @@ const TrackMainComponent = ({
                   {Math.round(
                     ((progress?.overallProgress?.count || 0) /
                       (progress?.overallProgress?.total || 1)) *
-                    100,
+                      100,
                   )}
                   %
                 </span>
@@ -223,12 +217,13 @@ const TrackMainComponent = ({
                 <div
                   className="h-full rounded-full bg-emerald-500"
                   style={{
-                    width: `${progress?.overallProgress?.total
-                      ? (progress.overallProgress.count /
-                        progress.overallProgress.total) *
-                      100
-                      : 0
-                      }%`,
+                    width: `${
+                      progress?.overallProgress?.total
+                        ? (progress.overallProgress.count /
+                            progress.overallProgress.total) *
+                          100
+                        : 0
+                    }%`,
                   }}
                 />
               </div>
@@ -237,7 +232,7 @@ const TrackMainComponent = ({
         </div>
 
         {/* below sections */}
-        <div className="bg-black/20 border border-white/10 w-[20%] light:bg-lightCard light:border-lightBorder rounded-2xl overflow-x-hidden relative top-47 h-full">
+        <div className="bg-black/20 border border-white/10 w-[20%] light:bg-lightCard light:border-lightBorder rounded-2xl overflow-x-hidden relative top-48.5 h-full">
           <HabitSection
             dashboardID={dashboardData?._id}
             loading={dateLogsData.isPending}
@@ -269,7 +264,7 @@ const TrackMainComponent = ({
         </div>
       </div>
       {/* monthly targets */}
-      <div className="flex sm:flex-row flex-col gap-4 mt-2">
+      <div className="flex sm:flex-row flex-col gap-4 mt-4">
         {isMobile && (
           <div className="rounded-2xl sm:hidden">
             <MobileDashboardDetails

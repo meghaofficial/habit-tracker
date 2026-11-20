@@ -9,7 +9,6 @@ import NavigationBar from "../shared/NavigationBar";
 import { useIsMobile } from "../hooks/mobileHook";
 import HistoryMainComponent from "../dashboard/history/HistoryMainComponent";
 import Fallback from "../shared/Fallback";
-import AiCoachMainComponent from "../ai/AiCoachMainComponent";
 import CalandarMainComponent from "../dashboard/calander/CalandarMainComponent";
 import FreeSubsConfirm from "../dashboard/subscription/FreeSubsConfirm";
 import SubsPlans from "../dashboard/subscription/SubsPlans";
@@ -184,8 +183,9 @@ const Dashboard = () => {
             masterMenu={MASTER_MENU}
           />
 
-          {/* p-4 lg:pl-18 lg:pr-6 */}
-          <div className="lg:pl-12 lg:pr-px overflow-x-hidden transition-all duration-300">
+          <div
+            className={`${activeTab === "roadmap" ? "lg:pl-12 lg:pr-px" : "lg:pl-16 lg:pr-4"} overflow-x-hidden transition-all duration-300`}
+          >
             {dashLoading || activeSubsLoading ? (
               <div className="flex items-center justify-center h-screen">
                 <PageLoader />
@@ -355,7 +355,6 @@ const Dashboard = () => {
                   <HistoryMainComponent monthDashID={dashboardData?._id} />
                 )}
                 {activeTab === "roadmap" && <RoadmapMainComponent />}
-                {activeTab === "aiCoach" && <AiCoachMainComponent />}
               </>
             )}
           </div>
