@@ -24,6 +24,7 @@ import { FiChevronDown } from "react-icons/fi";
 import RoadmapMainComponent from "../dashboard/roadmap/RoadmapMainComponent";
 import { useLocation, useNavigate } from "react-router-dom";
 import DashboardSidebar from "../dashboard/DashboardSidebar";
+import PlanMainComponent from "../dashboard/plan/PlanMainComponent";
 
 const MASTER_MENU = [
   { key: "track", label: "Monthly Habit", url: "/monthly-habit" },
@@ -31,6 +32,7 @@ const MASTER_MENU = [
   { key: "calandar", label: "Calandar", url: "/calendar" },
   { key: "history", label: "History", url: "/history" },
   { key: "roadmap", label: "Roadmap", url: "/roadmap" },
+  { key: "plan", label: "Plan", url: "/plan" },
 ];
 
 const Dashboard = () => {
@@ -157,6 +159,9 @@ const Dashboard = () => {
       case path === "/roadmap":
       case path.startsWith("/roadmap/"):
         setActiveTab("roadmap");
+        break;
+      case path === "/plan":
+        setActiveTab("plan");
         break;
 
       default:
@@ -355,6 +360,7 @@ const Dashboard = () => {
                   <HistoryMainComponent monthDashID={dashboardData?._id} />
                 )}
                 {activeTab === "roadmap" && <RoadmapMainComponent />}
+                {activeTab === "plan" && <PlanMainComponent />}
               </>
             )}
           </div>
