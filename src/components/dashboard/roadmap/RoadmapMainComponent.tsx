@@ -1,10 +1,18 @@
-import { roadmapDataTest } from "../../../staticData";
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import {
+  Menu,
+  MoreVertical,
+  PanelLeftClose,
+  Pencil,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 import ViewRoadmap from "./viewRoadmap/ViewRoadmap";
 import { useLocation, useNavigate, useParams } from "react-router-dom";
 import CreateRoadmap from "./createRoadmap/CreateRoadmap";
 import EditRoadmap from "./editRoadmap/EditRoadmap";
+import { axiosPrivate } from "../../../api/axios";
+import { Icon } from "@iconify/react";
 
 const RoadmapMainComponent = () => {
   const [activeRoadmap, setActiveRoadmap] = useState("");
@@ -13,6 +21,8 @@ const RoadmapMainComponent = () => {
   const params = useParams();
   const location = useLocation();
   const [openMenuId, setOpenMenuId] = useState<string | null>(null);
+  const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const [roadmapList, setRoadmapList] = useState([]);
 
   useEffect(() => {
     if (params?.id) {
@@ -40,85 +50,120 @@ const RoadmapMainComponent = () => {
     };
   }, []);
 
+  const getRoadmaps = async () => {
+    try {
+      const response = await axiosPrivate.get("/api/roadmap");
+      if (response.data.success) {
+        setRoadmapList(response.data.data);
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  };
+
+  useEffect(() => {
+    getRoadmaps();
+  }, []);
+
   return (
-    <div className="w-full flex">
-      {/* left */}
-      <div className="w-[20%] border-r border-white/10 h-[calc(100vh-56px)] bg-[#101015]">
-        <div className="w-full">
-          {/* header */}
-          <div className="flex items-center justify-between px-4 py-3 pt-3.5 border-b border-white/10">
-            <h2 className="text-sm font-semibold text-white">My Roadmaps</h2>
+    <div className="w-full flex relative overflow-hidden">
+      {/* LEFT SIDEBAR */}
+      <div
+        style={{
+          width: isSidebarOpen ? "280px" : "0px",
+        }}
+        className="relative shrink-0 h-[calc(100vh-56px)] transition-[width] duration-300 ease-in-out"
+      >
+        {/* SIDEBAR CONTENT */}
+        <div
+          className={`absolute top-0 left-0 h-full w-70 flex flex-col bg-[#101015] border-r border-white/10 overflow-hidden transition-all duration-300 ease-in-out ${
+            isSidebarOpen
+              ? "translate-x-0 opacity-100"
+              : "-translate-x-full opacity-0 pointer-events-none"
+          }`}
+        >
+          {/* HEADER */}
+          <div className="flex items-center justify-between px-4 py-3 pt-3.5 h-14 shrink-0 border-b border-white/10">
+            <div className="flex items-center gap-3">
+              {/* CLOSE SIDEBAR */}
+              <button
+                onClick={() => setIsSidebarOpen(false)}
+                className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
+              >
+                <PanelLeftClose size={19} />
+              </button>
+
+              <h2 className="text-sm font-semibold text-white">My Roadmaps</h2>
+            </div>
+
             <span className="text-[11px] text-gray-500">
-              {roadmapDataTest.length} roadmaps
+              {roadmapList.length} roadmaps
             </span>
           </div>
 
-          {/* list */}
-          <div className="flex flex-col h-[calc(100vh-170px)] overflow-y-auto">
-            {roadmapDataTest.map((roadmap) => (
+          {/* ROADMAP LIST */}
+          <div className="flex-1 min-h-0 flex flex-col overflow-y-auto">
+            {roadmapList.map((roadmap: any) => (
               <div
-                onClick={() => navigate(`/roadmap/${roadmap.id}`)}
-                key={roadmap.id}
-                className={`group flex items-center gap-3 py-2.5 px-2 ps-4 border-b border-white/10 ${roadmap.id === activeRoadmap && "bg-white/4"} hover:bg-white/3 transition-all cursor-pointer`}
+                onClick={() => navigate(`/roadmap/${roadmap._id}`)}
+                key={roadmap._id}
+                className={`group flex items-center gap-3 py-2.5 px-2 ps-4 border-b border-white/10 ${
+                  roadmap._id === activeRoadmap ? "bg-white/4" : ""
+                } hover:bg-white/3 transition-all cursor-pointer`}
               >
-                {/* Roadmap Icon */}
+                {/* ROADMAP ICON */}
                 <div
-                  className={`w-7 h-7 shrink-0 rounded-lg ${roadmap.id === activeRoadmap ? "border-violet-500 bg-violet-500/10" : "border-violet-400/10 bg-violet-500/15"} border flex items-center justify-center overflow-hidden`}
+                  className={`w-7 h-7 shrink-0 rounded-lg ${
+                    roadmap._id === activeRoadmap
+                      ? "border-violet-500 bg-violet-500/10"
+                      : "border-violet-400/10 bg-violet-500/15"
+                  } border flex items-center justify-center overflow-hidden`}
                 >
-                  {roadmap.icon ? (
+                  {roadmap.icon.icon_type === "url" ||
+                  roadmap.icon.icon_type === "upload" ? (
                     <img
-                      src={roadmap.icon}
-                      alt={roadmap.name}
+                      src={roadmap.icon.value}
                       className="w-4 h-4 object-contain"
                     />
                   ) : (
-                    <span className="text-violet-400 font-semibold">
-                      {roadmap.name.charAt(0)}
-                    </span>
+                    <Icon icon={roadmap.icon.value} width={24} height={24} />
                   )}
                 </div>
 
-                {/* Roadmap Details */}
+                {/* ROADMAP DETAILS */}
                 <div className="flex-1 min-w-0">
                   <h3
-                    className={`text-[11px] font-semibold ${roadmap.id === activeRoadmap ? "text-violet-300" : "text-gray-100"} truncate`}
+                    className={`text-[11px] font-semibold ${
+                      roadmap._id === activeRoadmap
+                        ? "text-violet-300"
+                        : "text-gray-100"
+                    } truncate`}
                   >
                     {roadmap.name}
                   </h3>
 
-                  <p className="text-[10px] text-gray-400 mt-px">
+                  {/* <p className="text-[10px] text-gray-400 mt-px">
                     {roadmap.completed_tasks}/{roadmap.total_tasks} tasks
                     completed
-                  </p>
+                  </p> */}
                 </div>
 
-                {/* More Options */}
-                {/* More Options */}
+                {/* MORE OPTIONS */}
                 <div className="relative">
                   <button
                     onClick={(e) => {
                       e.stopPropagation();
                       setOpenMenuId(
-                        openMenuId === roadmap.id ? null : roadmap.id,
+                        openMenuId === roadmap._id ? null : roadmap._id,
                       );
                     }}
                     className="text-gray-400 hover:text-white p-2 rounded-lg hover:bg-white/10 transition-all"
                   >
-                    <svg
-                      xmlns="http://www.w3.org/2000/svg"
-                      width="18"
-                      height="18"
-                      viewBox="0 0 24 24"
-                      fill="currentColor"
-                    >
-                      <circle cx="12" cy="5" r="1.8" />
-                      <circle cx="12" cy="12" r="1.8" />
-                      <circle cx="12" cy="19" r="1.8" />
-                    </svg>
+                    <MoreVertical size={18} />
                   </button>
 
-                  {/* Dropdown Menu */}
-                  {openMenuId === roadmap.id && (
+                  {/* DROPDOWN MENU */}
+                  {openMenuId === roadmap._id && (
                     <div
                       onClick={(e) => e.stopPropagation()}
                       className="absolute right-0 top-full mt-1 w-36 bg-[#1b1c27] border border-white/10 rounded-lg shadow-xl z-50 py-1"
@@ -126,7 +171,7 @@ const RoadmapMainComponent = () => {
                       <button
                         onClick={() => {
                           setOpenMenuId(null);
-                          navigate(`/roadmap/${roadmap.id}/edit`);
+                          navigate(`/roadmap/${roadmap._id}/edit`);
                         }}
                         className="w-full flex items-center gap-2 px-3 py-2 text-xs text-gray-200 hover:bg-white/10 transition-colors"
                       >
@@ -137,7 +182,7 @@ const RoadmapMainComponent = () => {
                       <button
                         onClick={() => {
                           setOpenMenuId(null);
-                          console.log("Delete:", roadmap.id);
+                          console.log("Delete:", roadmap._id);
                         }}
                         className="w-full flex items-center gap-2 px-3 py-2 text-xs text-red-400 hover:bg-red-500/10 transition-colors"
                       >
@@ -151,11 +196,11 @@ const RoadmapMainComponent = () => {
             ))}
           </div>
 
-          {/* button */}
-          <div className="p-3">
+          {/* CREATE ROADMAP BUTTON */}
+          <div className="p-3 shrink-0 border-t border-white/10">
             <button
-              onClick={() => navigate(`/roadmap`)}
-              className="flex items-center cursor-pointer w-full justify-center gap-2 px-5 py-2 rounded-xl text-sm font-medium text-white bg-linear-to-b from-[#29243e] to-[#171525] border border-violet-400/80 transition-all duration-200 "
+              onClick={() => navigate("/roadmap")}
+              className="flex items-center cursor-pointer w-full justify-center gap-2 px-5 py-2 rounded-xl text-sm font-medium text-white bg-linear-to-b from-[#29243e] to-[#171525] border border-violet-400/80 transition-all duration-200"
             >
               <Plus size={15} />
               <span className="text-[13px]">Create Roadmap</span>
@@ -164,22 +209,27 @@ const RoadmapMainComponent = () => {
         </div>
       </div>
 
-      {/* right */}
-      {showComp === "VIEW" && (
-        <div className="w-[80%]">
-          <ViewRoadmap />
-        </div>
+      {/* HAMBURGER BUTTON */}
+      {!isSidebarOpen && (
+        <button
+          onClick={() => setIsSidebarOpen(true)}
+          className="absolute top-3 left-3 z-60 w-9 h-9 flex items-center justify-center rounded-lg text-gray-300 hover:text-white hover:bg-white/10 transition-colors"
+        >
+          <Menu size={21} />
+        </button>
       )}
-      {showComp === "CREATE" && (
-        <div className="w-[80%]">
-          <CreateRoadmap />
-        </div>
-      )}
-      {showComp === "EDIT" && (
-        <div className="w-[80%]">
-          <EditRoadmap />
-        </div>
-      )}
+
+      {/* RIGHT CONTENT */}
+      <div className="flex-1 min-w-0 transition-all duration-300">
+        {showComp === "VIEW" && <ViewRoadmap />}
+        {showComp === "CREATE" && (
+          <CreateRoadmap
+            isSidebarOpen={isSidebarOpen}
+            getRoadmaps={getRoadmaps}
+          />
+        )}
+        {showComp === "EDIT" && <EditRoadmap />}
+      </div>
     </div>
   );
 };

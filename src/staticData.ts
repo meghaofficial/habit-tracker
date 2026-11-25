@@ -61,64 +61,6 @@ export const shortMonthName: { [key: number]: string } = {
 };
 
 // testing data
-export const roadmapDataTest = [
-  {
-    id: "roadmap-01",
-    name: "Python Development",
-    icon: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcR28V8INnCIvfOPBow76ToKNv_i8V-MfetSkCgxuY3qFQ&s=10",
-    total_tasks: 12,
-    completed_tasks: 4,
-  },
-  {
-    id: "roadmap-02",
-    name: "Frontend Fundamentals",
-    icon: "https://www.gstatic.com/devrel-devsite/prod/v8390b16bb9b7c87c71128ee3e9ef0fcf3cb662d51eeaeae577242e88a38ae2b8/developers/images/touchicon-180.png",
-    total_tasks: 15,
-    completed_tasks: 10,
-  },
-  {
-    id: "roadmap-03",
-    name: "Data Structures & Algorithms",
-    icon: "https://www.gstatic.com/devrel-devsite/prod/v8390b16bb9b7c87c71128ee3e9ef0fcf3cb662d51eeaeae577242e88a38ae2b8/developers/images/touchicon-180.png",
-    total_tasks: 20,
-    completed_tasks: 6,
-  },
-  {
-    id: "roadmap-04",
-    name: "Full Stack Web Architecture",
-    icon: "https://www.gstatic.com/devrel-devsite/prod/v8390b16bb9b7c87c71128ee3e9ef0fcf3cb662d51eeaeae577242e88a38ae2b8/developers/images/touchicon-180.png",
-    total_tasks: 18,
-    completed_tasks: 2,
-  },
-  {
-    id: "roadmap-05",
-    name: "Machine Learning Basics",
-    icon: "https://www.gstatic.com/devrel-devsite/prod/v8390b16bb9b7c87c71128ee3e9ef0fcf3cb662d51eeaeae577242e88a38ae2b8/developers/images/touchicon-180.png",
-    total_tasks: 14,
-    completed_tasks: 14,
-  },
-  {
-    id: "roadmap-06",
-    name: "DevOps & Cloud Computing",
-    icon: "https://www.gstatic.com/devrel-devsite/prod/v8390b16bb9b7c87c71128ee3e9ef0fcf3cb662d51eeaeae577242e88a38ae2b8/developers/images/touchicon-180.png",
-    total_tasks: 10,
-    completed_tasks: 3,
-  },
-  {
-    id: "roadmap-07",
-    name: "UI/UX Design Principles",
-    icon: "https://www.gstatic.com/devrel-devsite/prod/v8390b16bb9b7c87c71128ee3e9ef0fcf3cb662d51eeaeae577242e88a38ae2b8/developers/images/touchicon-180.png",
-    total_tasks: 8,
-    completed_tasks: 5,
-  },
-  {
-    id: "roadmap-08",
-    name: "Cyber Security Fundamentals",
-    icon: "https://www.gstatic.com/devrel-devsite/prod/v8390b16bb9b7c87c71128ee3e9ef0fcf3cb662d51eeaeae577242e88a38ae2b8/developers/images/touchicon-180.png",
-    total_tasks: 16,
-    completed_tasks: 1,
-  },
-];
 
 export const fullStackRoadmap = {
   id: "roadmap-fullstack-01",
