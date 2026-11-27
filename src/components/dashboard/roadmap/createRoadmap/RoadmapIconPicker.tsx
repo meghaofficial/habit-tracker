@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Search, Upload, X, ImagePlus } from "lucide-react";
 import { Icon } from "@iconify/react";
 import { ICON_LIBRARY } from "./staticData";
-import type { IconAsset, Tab } from "./createRoadmap.types";
+import type { IconAsset, Tab } from "../roadmap.types";
 
 interface RoadmapIconPickerProps {
   selectedIcon: IconAsset | null;

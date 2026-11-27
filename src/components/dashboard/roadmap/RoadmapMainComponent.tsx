@@ -228,7 +228,7 @@ const RoadmapMainComponent = () => {
             getRoadmaps={getRoadmaps}
           />
         )}
-        {showComp === "EDIT" && <EditRoadmap />}
+        {showComp === "EDIT" && <EditRoadmap isSidebarOpen={isSidebarOpen} />}
       </div>
     </div>
   );

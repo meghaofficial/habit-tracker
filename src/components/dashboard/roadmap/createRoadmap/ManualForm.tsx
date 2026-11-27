@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { ChevronDown, CalendarDays, BriefcaseBusiness } from "lucide-react";
 import { useNavigate } from "react-router-dom";
-import type { IconAsset, RoadmapI } from "./createRoadmap.types";
+import type { IconAsset, RoadmapI } from "../roadmap.types";
 import RoadmapIconPicker from "./RoadmapIconPicker";
 import { axiosPrivate } from "../../../../api/axios";
 import CircleLoader from "../../../loaders/CircleLoader";

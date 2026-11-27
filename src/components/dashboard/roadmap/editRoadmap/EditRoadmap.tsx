@@ -5,7 +5,6 @@ import {
   BookOpen,
   Brain,
   Briefcase,
-  Check,
   ChevronDown,
   Clock,
   Code2,
@@ -81,7 +80,7 @@ const defaultData: RoadmapFormData = {
   category: "Data Science",
 };
 
-const EditRoadmap = () => {
+const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
   const [activeNodeID, setActiveNodeID] = useState("");
   const [formData, setFormData] = useState(defaultData);
   const [showIconDropdown, setShowIconDropdown] = useState(false);
@@ -101,10 +100,13 @@ const EditRoadmap = () => {
   };
   return (
     <div className="flex">
-      <div className="w-[70%]">
-        <MidSection setActiveNodeID={setActiveNodeID} />
+      <div className="w-[65%]">
+        <MidSection
+          setActiveNodeID={setActiveNodeID}
+          isSidebarOpen={isSidebarOpen}
+        />
       </div>
-      <div className="w-[30%]">
+      <div className="w-[35%]">
         {activeNodeID ? (
           <EditNodeForm activeNodeID={activeNodeID} />
         ) : (
