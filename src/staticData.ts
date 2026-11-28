@@ -448,20 +448,20 @@ export interface Task {
   completed: boolean;
 }
 
-export interface RoadmapNode {
-  node_id: string;
-  node_name: string;
-  node_description: string;
-  node_icon: string;
-  tasks: Task[];
-}
+// export interface RoadmapNode {
+//   node_id: string;
+//   node_name: string;
+//   node_description: string;
+//   node_icon: string;
+//   tasks: Task[];
+// }
 
-export interface Roadmap {
-  id: string;
-  name: string;
-  icon: string;
-  description: string;
-  total_tasks: number;
-  completed_tasks: number;
-  nodes: RoadmapNode[];
-}
+// export interface Roadmap {
+//   id: string;
+//   name: string;
+//   icon: string;
+//   description: string;
+//   total_tasks: number;
+//   completed_tasks: number;
+//   nodes: RoadmapNode[];
+// }

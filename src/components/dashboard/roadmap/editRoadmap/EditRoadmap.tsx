@@ -103,6 +103,7 @@ const EditRoadmap = ({ isSidebarOpen }: { isSidebarOpen: boolean }) => {
       <div className="w-[65%]">
         <MidSection
           setActiveNodeID={setActiveNodeID}
+          activeNodeID={activeNodeID}
           isSidebarOpen={isSidebarOpen}
         />
       </div>

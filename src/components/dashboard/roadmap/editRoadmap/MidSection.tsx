@@ -3,7 +3,11 @@ import { fullStackRoadmap } from "../../../../staticData";
 import RoadmapTree from "./RoadmapTree";
 import { axiosPrivate } from "../../../../api/axios";
 import { useParams } from "react-router-dom";
-import type { GetRoadmapResponseI, RoadmapResponseI } from "../roadmap.types";
+import type {
+  GetRoadmapResponseI,
+  RoadmapNodeI,
+  RoadmapResponseI,
+} from "../roadmap.types";
 import { Icon } from "@iconify/react";
 
 const statusStyles = {
@@ -20,13 +24,13 @@ const statusDotStyles = {
 
 const MidSection = ({
   setActiveNodeID,
+  activeNodeID,
   isSidebarOpen,
 }: {
   setActiveNodeID: Dispatch<SetStateAction<string>>;
+  activeNodeID: string;
   isSidebarOpen: boolean;
 }) => {
-  const progress = 50;
-
   const { id } = useParams();
   const [roadmapData, setRoadmapData] = useState<RoadmapResponseI | null>(null);
 
@@ -90,6 +94,25 @@ const MidSection = ({
                   />
                   {roadmapData?.status || "Pending"}
                 </span>
+                {/* edit */}
+                <button
+                  className="flex items-center gap-1 py-1 rounded-lg text-sm font-medium text-white/50 cursor-pointer transition-all"
+                  onClick={() => setActiveNodeID("")}
+                  title="Edit"
+                >
+                  <svg
+                    width="16"
+                    height="16"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  >
+                    <path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z" />
+                  </svg>
+                </button>
               </div>
               <p className="text-[12px] text-gray-400 mt-px truncate">
                 {roadmapData?.description || "Your learning roadmap"}
@@ -100,7 +123,7 @@ const MidSection = ({
 
         {/* Right Actions */}
         <div className="flex items-center gap-3 shrink-0">
-          <button
+          {/* <button
             className="flex items-center gap-1 p-1 rounded-lg text-sm font-medium text-white bg-violet-600 border border-violet-400/40 hover:bg-violet-500 shadow-[0_0_10px_rgba(139,92,246,0.2)] transition-all"
             onClick={() => setActiveNodeID("")}
             title="Edit"
@@ -117,7 +140,7 @@ const MidSection = ({
             >
               <path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z" />
             </svg>
-          </button>
+          </button> */}
           <button
             // onClick={onPreview}
             className="flex items-center gap-1 p-1.5 rounded-lg text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
@@ -142,7 +165,8 @@ const MidSection = ({
 
       {/* Roadmap Tree */}
       <RoadmapTree
-        roadmap={fullStackRoadmap}
+        nodes={roadmapData?.nodes ?? []}
+        activeNodeID={activeNodeID}
         setActiveNodeID={setActiveNodeID}
       />
     </div>
