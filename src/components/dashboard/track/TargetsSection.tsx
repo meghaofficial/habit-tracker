@@ -103,7 +103,7 @@ const TargetsSection = ({
           <div>
             <p className="text-sm font-bold text-white">Targets</p>
             <p className="text-[10px] text-gray-500">
-              Monthly &amp; weekly goals
+              Monthly, Weekly &amp; Daily Goals
             </p>
           </div>
         </div>

@@ -5,51 +5,26 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { Zap, BookOpen, Check, GripVertical, Flag, Plus } from "lucide-react";
+import { Zap, BookOpen, Check, GripVertical, Plus } from "lucide-react";
 import { motion, Reorder, useDragControls } from "framer-motion";
 import type { RoadmapNodeI } from "../roadmap.types";
+import { getNodeStyles, states } from "../roadmap.utils";
 
 const RoadmapTree = ({
   nodes,
   activeNodeID,
   setActiveNodeID,
+  setFormStates,
 }: {
   nodes: RoadmapNodeI[];
   activeNodeID: string;
   setActiveNodeID: Dispatch<SetStateAction<string>>;
+  setFormStates: Dispatch<SetStateAction<string>>;
 }) => {
   const getNodeStatus = (progress: any) => {
     if (progress === 100) return "completed";
     if (progress > 0) return "in-progress";
     return "pending";
-  };
-
-  const getNodeStyles = (status: any) => {
-    switch (status) {
-      case "completed":
-        return {
-          border: "border-emerald-500/70",
-          glow: "shadow-[0_0_20px_rgba(16,185,129,0.12)]",
-          progress: "bg-emerald-400",
-          icon: "bg-emerald-500/20 text-emerald-400",
-        };
-
-      case "in-progress":
-        return {
-          border: "border-blue-500/80",
-          glow: "shadow-[0_0_22px_rgba(59,130,246,0.2)]",
-          progress: "bg-gradient-to-r from-blue-500 to-sky-400",
-          icon: "bg-blue-500/20 text-blue-400",
-        };
-
-      default:
-        return {
-          border: "border-violet-400/30",
-          glow: "hover:shadow-[0_0_18px_rgba(139,92,246,0.12)]",
-          progress: "bg-violet-500",
-          icon: "bg-violet-500/20 text-violet-400",
-        };
-    }
   };
 
   // Reordering logic
@@ -107,48 +82,20 @@ const RoadmapTree = ({
   };
 
   return (
-    <div className="relative w-full hide-scrollbar overflow-y-auto py-5 px-10 h-[calc(100vh-130px)]">
+    <div>
       {nodes.length <= 0 ? (
-        <motion.button
-          whileHover={{ scale: 1.04 }}
-          whileTap={{ scale: 0.97 }}
-          // onClick={handleAddNode}
-          className="
-          group flex flex-col items-center justify-center gap-3
-          px-10 py-8 rounded-2xl
-          border border-dashed border-violet-400/50
-          bg-violet-500/[0.06]
-          hover:bg-violet-500/[0.12]
-          hover:border-violet-400
-          hover:shadow-[0_0_30px_rgba(139,92,246,0.15)]
-          transition-all duration-300
-        "
-        >
-          <div
-            className="
-          w-14 h-14 rounded-2xl
-          flex items-center justify-center
-          bg-violet-500/15 border border-violet-400/30
-          text-violet-400
-          group-hover:bg-violet-500/25
-          group-hover:scale-110
-          transition-all duration-300
-        "
+        <div className="relative w-full flex items-center justify-center py-5 px-10 h-[calc(100vh-130px)]">
+          <button
+            onClick={() => setFormStates(states[0])}
+            className=" flex items-center gap-3 px-6 py-4 rounded-xl border border-dashed border-violet-400/40 bg-violet-500/5 text-violet-300 hover:bg-violet-500/10 hover:border-violet-400/70 transition-colors duration-200 "
           >
-            <Plus size={28} strokeWidth={2} />
-          </div>
+            <Plus size={20} />
 
-          <div className="text-center">
-            <p className="text-sm font-semibold text-white">
-              Add Your First Node
-            </p>
-            <p className="text-xs text-gray-400 mt-1">
-              Start building your roadmap
-            </p>
-          </div>
-        </motion.button>
+            <span className="text-sm font-medium">Add Your First Node</span>
+          </button>
+        </div>
       ) : (
-        <>
+        <div className="relative w-full hide-scrollbar overflow-y-auto py-5 px-10 h-[calc(100vh-130px)]">
           {/* Background Dots */}
           <div
             className="absolute inset-0 pointer-events-none opacity-25"
@@ -354,7 +301,7 @@ const RoadmapTree = ({
           </div>
         </div> */}
           </div>
-        </>
+        </div>
       )}
     </div>
   );

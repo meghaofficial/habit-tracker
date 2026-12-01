@@ -1,59 +1,23 @@
-import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
-import { fullStackRoadmap } from "../../../../staticData";
+import { type Dispatch, type SetStateAction } from "react";
 import RoadmapTree from "./RoadmapTree";
-import { axiosPrivate } from "../../../../api/axios";
-import { useParams } from "react-router-dom";
-import type {
-  GetRoadmapResponseI,
-  RoadmapNodeI,
-  RoadmapResponseI,
-} from "../roadmap.types";
 import { Icon } from "@iconify/react";
-
-const statusStyles = {
-  "In Progress": "text-sky-400 bg-sky-500/10 border-sky-400/30",
-  Pending: "text-amber-400 bg-amber-500/10 border-amber-400/30",
-  Completed: "text-emerald-400 bg-emerald-500/10 border-emerald-400/30",
-};
-
-const statusDotStyles = {
-  "In Progress": "bg-sky-400",
-  Pending: "bg-amber-400",
-  Completed: "bg-emerald-400",
-};
+import { states } from "../roadmap.utils";
+import type { RoadmapResponseI } from "../roadmap.types";
+import { statusDotStyles, statusStyles } from "../../../../css";
 
 const MidSection = ({
   setActiveNodeID,
   activeNodeID,
   isSidebarOpen,
+  setFormStates,
+  roadmapData,
 }: {
   setActiveNodeID: Dispatch<SetStateAction<string>>;
   activeNodeID: string;
   isSidebarOpen: boolean;
+  setFormStates: Dispatch<SetStateAction<string>>;
+  roadmapData: RoadmapResponseI | null;
 }) => {
-  const { id } = useParams();
-  const [roadmapData, setRoadmapData] = useState<RoadmapResponseI | null>(null);
-
-  const getRoadmapDetails = async () => {
-    if (!id) return;
-    try {
-      const response = await axiosPrivate.get<GetRoadmapResponseI>(
-        `/api/roadmap/${id}`,
-      );
-      if (response.data.success) {
-        setRoadmapData(response?.data?.data);
-      }
-    } catch (error) {
-      console.error(error);
-    }
-  };
-
-  console.log("r", roadmapData);
-
-  useEffect(() => {
-    getRoadmapDetails();
-  }, []);
-
   return (
     <div className="w-full bg-[#101015] pt-4">
       {/* Top Section */}
@@ -97,7 +61,10 @@ const MidSection = ({
                 {/* edit */}
                 <button
                   className="flex items-center gap-1 py-1 rounded-lg text-sm font-medium text-white/50 cursor-pointer transition-all"
-                  onClick={() => setActiveNodeID("")}
+                  onClick={() => {
+                    setActiveNodeID("");
+                    setFormStates(states[2]);
+                  }}
                   title="Edit"
                 >
                   <svg
@@ -141,25 +108,27 @@ const MidSection = ({
               <path d="m15 5 4 4M4 20l4-.8L19 8a2.8 2.8 0 0 0-4-4L4 15z" />
             </svg>
           </button> */}
-          <button
-            // onClick={onPreview}
-            className="flex items-center gap-1 p-1.5 rounded-lg text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
-            title="Add Node"
-          >
-            <svg
-              width="16"
-              height="16"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
+          {(roadmapData?.nodes ?? [])?.length > 0 && (
+            <button
+              onClick={() => setFormStates(states[0])}
+              className="flex items-center gap-1 p-1.5 rounded-lg text-sm font-medium text-gray-200 bg-[#14141b] border border-white/20 hover:border-violet-400/60 hover:bg-white/5 transition-all"
+              title="Add Node"
             >
-              <path d="M12 5v14M5 12h14" />
-            </svg>
-            <span className="text-[12px]">Add Node</span>
-          </button>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              <span className="text-[12px]">Add Node</span>
+            </button>
+          )}
         </div>
       </div>
 
@@ -168,6 +137,7 @@ const MidSection = ({
         nodes={roadmapData?.nodes ?? []}
         activeNodeID={activeNodeID}
         setActiveNodeID={setActiveNodeID}
+        setFormStates={setFormStates}
       />
     </div>
   );
