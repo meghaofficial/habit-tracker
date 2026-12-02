@@ -374,7 +374,13 @@ const DailyCalanderTaskSheet = ({
                   {/* Delete button */}
                   <button
                     disabled={removeRowID === task._id}
-                    onClick={() => handleDeleteRow(task._id)}
+                    onClick={async () => {
+                      const response = confirm(
+                        "Are you sure you want to delete thie task?",
+                      );
+                      if (!response) return;
+                      await handleDeleteRow(task._id);
+                    }}
                     className=" absolute -right-0.5 opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-5 h-5 flex items-center justify-center rounded-md bg-rose-500/20 border border-rose-500/30 text-rose-400 hover:bg-rose-500/30 cursor-pointer "
                     title="Remove habit"
                   >
