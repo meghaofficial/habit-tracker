@@ -9,7 +9,6 @@ import {
   type SetStateAction,
 } from "react";
 import { MdOutlineCalendarMonth } from "react-icons/md";
-import PopupBox from "../../../shared/PopupBox";
 import { FiMenu, FiTrash2 } from "react-icons/fi";
 import { IoAdd } from "react-icons/io5";
 import CircleLoader from "../../../loaders/CircleLoader";
@@ -17,6 +16,7 @@ import axios from "axios";
 import { notify } from "../../../../helper";
 import { InputData } from "./InputData";
 import { Reorder } from "framer-motion";
+import Popup from "../../../shared/Popup";
 
 const HabitSection = ({
   loading,
@@ -247,80 +247,82 @@ const AddTaskListPopupSection = ({
   }, []);
 
   return (
-    <PopupBox open={openPopup} setOpen={setOpenPopup}>
-      <div className="relative">
-        {/* Header */}
-        <div className="pr-10 mb-6">
-          <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-indigo-400 mb-2">
-            Previous Tasks
-          </p>
-          <h2 className="text-xl font-semibold text-white">
-            Bring your tasks forward
-          </h2>
-          <p className="mt-2 text-[11px] text-gray-400">
-            We've found tasks from your previous list. Remove anything you don't
-            want to continue with.
-          </p>
-        </div>
-        {/* Task List */}
-        <div className="space-y-2 max-h-75 overflow-y-auto pr-1 hide-scrollbar">
-          {list.length > 0 ? (
-            list.map((task, index) => (
-              <div
-                key={task._id}
-                className=" group flex items-center justify-between gap-4 px-4 py-2 bg-white/2.5 border border-white/6 rounded-xl transition-all duration-200 hover:bg-indigo-500/6 hover:border-indigo-500/15 "
-              >
-                <div className="flex items-center gap-3 min-w-0">
-                  {/* Number */}
-                  <span className="shrink-0 flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-400 text-xs font-semibold ">
-                    {index + 1}
-                  </span>
-                  {/* Task Name */}
-                  <span className="text-sm font-medium text-gray-200 truncate">
-                    {task.taskName}
-                  </span>
+    <>
+      {openPopup && (
+        <Popup
+          open={openPopup}
+          setOpen={setOpenPopup}
+          subHeading="Previous Tasks"
+          heading="Bring your tasks forward"
+          maxW="max-w-sm"
+        >
+          <div className="px-5">
+            <p className="mt-2 text-[11px] text-gray-400">
+              We've found tasks from your previous list. Remove anything you
+              don't want to continue with.
+            </p>
+          </div>
+          <div className="p-5">
+            <div className="space-y-2 max-h-75 overflow-y-auto pr-1 hide-scrollbar">
+              {list.length > 0 ? (
+                list.map((task, index) => (
+                  <div
+                    key={task._id}
+                    className=" group flex items-center justify-between gap-4 px-4 py-2 bg-white/2.5 border border-white/6 rounded-xl transition-all duration-200 hover:bg-indigo-500/6 hover:border-indigo-500/15 "
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      {/* Number */}
+                      <span className="shrink-0 flex items-center justify-center w-7 h-7 rounded-lg bg-indigo-500/10 text-indigo-400 text-xs font-semibold ">
+                        {index + 1}
+                      </span>
+                      {/* Task Name */}
+                      <span className="text-[12px] font-medium text-gray-200 truncate">
+                        {task.taskName}
+                      </span>
+                    </div>
+                    {/* Remove */}
+                    <button
+                      type="button"
+                      onClick={() => handleRemove(task._id)}
+                      className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-all duration-200 cursor-pointer "
+                      title="Remove task"
+                    >
+                      <FiTrash2 size={15} />
+                    </button>
+                  </div>
+                ))
+              ) : (
+                <div className="py-10 text-center">
+                  <p className="text-sm text-gray-500"> No tasks selected </p>
                 </div>
-                {/* Remove */}
+              )}
+            </div>
+            {/* Footer */}
+            <div className="mt-6 pt-5 border-t border-white/6">
+              <div className="flex items-center justify-between gap-4">
+                <p className="text-xs text-gray-500">
+                  {list.length} {list.length === 1 ? "task" : "tasks"} selected
+                </p>
                 <button
                   type="button"
-                  onClick={() => handleRemove(task._id)}
-                  className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg text-gray-500 hover:text-red-400 hover:bg-red-500/10 transition-all duration-200 cursor-pointer "
-                  title="Remove task"
+                  disabled={list.length === 0}
+                  onClick={handleAddTaskList}
+                  className={`min-w-25 flex items-center justify-center gap-2 px-4 py-2 rounded-xl ${addLoading ? "bg-indigo-600/30 text-gray-500 cursor-not-allowed" : "bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"}  text-[11px] font-semibold shadow-lg shadow-indigo-500/10 transition-all duration-200`}
                 >
-                  <FiTrash2 size={15} />
+                  {addLoading ? (
+                    <CircleLoader />
+                  ) : (
+                    <span className="flex items-center gap-2">
+                      <IoAdd size={18} /> Add to List
+                    </span>
+                  )}
                 </button>
               </div>
-            ))
-          ) : (
-            <div className="py-10 text-center">
-              <p className="text-sm text-gray-500"> No tasks selected </p>
             </div>
-          )}
-        </div>
-        {/* Footer */}
-        <div className="mt-6 pt-5 border-t border-white/6">
-          <div className="flex items-center justify-between gap-4">
-            <p className="text-xs text-gray-500">
-              {list.length} {list.length === 1 ? "task" : "tasks"} selected
-            </p>
-            <button
-              type="button"
-              disabled={list.length === 0}
-              onClick={handleAddTaskList}
-              className={`min-w-25 flex items-center justify-center gap-2 px-4 py-2 rounded-xl ${addLoading ? "bg-indigo-600/30 text-gray-500 cursor-not-allowed" : "bg-indigo-600 hover:bg-indigo-500 text-white cursor-pointer"}  text-[11px] font-semibold shadow-lg shadow-indigo-500/10 transition-all duration-200`}
-            >
-              {addLoading ? (
-                <CircleLoader />
-              ) : (
-                <span className="flex items-center gap-2">
-                  <IoAdd size={18} /> Add to List
-                </span>
-              )}
-            </button>
           </div>
-        </div>
-      </div>
-    </PopupBox>
+        </Popup>
+      )}
+    </>
   );
 };
 
