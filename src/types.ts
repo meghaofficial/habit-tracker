@@ -122,10 +122,12 @@ export interface TaskI {
 export interface DateLogI {
   _id: string;
   monthDashID: string;
-  fullDate: Date;
+  fullDate: Date | string;
   tasks: string[];
   count: 0;
   progress: string;
+  blockedTaskMode?: "weekdays" | "dates";
+  blockedTasks?: string[];
 }
 
 export interface MonthlyNoteI {

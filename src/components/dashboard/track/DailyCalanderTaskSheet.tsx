@@ -8,6 +8,7 @@ import SectionIcon from "../../shared/SectionIcon";
 import Popup from "../../shared/Popup";
 import HabitDaySelector from "./HabitDaySelector";
 import { TaskRow } from "./daily_task_section/TaskRow";
+import { Lock } from "lucide-react";
 // import EnableNotifications from "../../EnableNotifications";
 
 // Main Component
@@ -44,6 +45,20 @@ const DailyCalanderTaskSheet = ({
   const rowLimit = 10;
   const todayDate = new Date().getDate();
   const [openLockDays, setOpenLockDays] = useState(false);
+  const [activeTask, setActiveTask] = useState<{
+    taskID: string;
+    taskName: string;
+  }>({
+    taskID: "",
+    taskName: "",
+  });
+  const [initialSelectionType, setInitialSelectionType] = useState<
+    "weekdays" | "dates"
+  >("weekdays");
+  const [initialBlockedWeekdays, setInitialBlockedWeekdays] = useState<
+    string[]
+  >([]);
+  const [initialBlockedDates, setInitialBlockedDates] = useState<string[]>([]);
 
   useEffect(() => {
     const handleTaskAdded = () => {
@@ -61,6 +76,31 @@ const DailyCalanderTaskSheet = ({
   const hasWeek5 = totalD > 28;
   const colW = hasWeek5 ? "w-[22%]" : "w-[25%]";
   const colW5 = "w-[12%]";
+
+  useEffect(() => {
+    if (!activeTask) return;
+
+    const taskBlockedLogs = dateLogs.filter((d) =>
+      (d.blockedTasks || []).includes(activeTask.taskID),
+    );
+
+    const target = taskBlockedLogs[0];
+    const mode = target?.blockedTaskMode || "weekdays";
+
+    setInitialSelectionType(mode);
+
+    if (mode === "weekdays") {
+      setInitialBlockedWeekdays(
+        taskBlockedLogs.map((d) => new Date(d.fullDate).toISOString()),
+      );
+      setInitialBlockedDates([]);
+    } else {
+      setInitialBlockedDates(
+        taskBlockedLogs.map((d) => new Date(d.fullDate).toISOString()),
+      );
+      setInitialBlockedWeekdays([]);
+    }
+  }, [activeTask, dateLogs]);
 
   return (
     <div className="flex flex-col gap-4">
@@ -346,18 +386,24 @@ const DailyCalanderTaskSheet = ({
                   </button>
 
                   {/* Lock Button - Temperorily commented will look back to it in version 2 */}
-                  {/* <button
+                  <button
                     disabled={removeRowID === task._id}
-                    onClick={() => setOpenLockDays(true)}
+                    onClick={() => {
+                      setOpenLockDays(true);
+                      setActiveTask({
+                        taskID: task._id,
+                        taskName: task.taskName,
+                      });
+                    }}
                     className=" absolute -left-1 opacity-0 group-hover:opacity-100 transition-opacity duration-200 w-5 h-5 flex items-center justify-center rounded-md bg-gray-500/20 border border-gray-500/30 text-gray-400 hover:bg-gray-500/30 cursor-pointer "
                     title="Lock some days for some tasks"
                   >
                     {removeRowID === task._id ? (
                       <span className="w-2.5 h-2.5 rounded-full border border-gray-400 border-t-transparent animate-spin" />
                     ) : (
-                      <TbLockSquareRounded size={9} />
+                      <Lock size={9} />
                     )}
-                  </button> */}
+                  </button>
 
                   {/* Weeks 1–4 */}
                   {Array.from({ length: 4 }).map((_, weekIndex) => (
@@ -423,16 +469,27 @@ const DailyCalanderTaskSheet = ({
         <Popup
           open={openLockDays}
           setOpen={setOpenLockDays}
-          subHeading="Block days you skip"
-          heading="Manage Habit Days"
+          subHeading="Block days you skip for the habit"
+          heading={activeTask.taskName}
           maxW="max-w-sm"
         >
           <div className="p-5">
             <HabitDaySelector
-              totalD={totalDays ?? 30}
+              monthDashID={monthDashID}
+              activeTask={activeTask}
+              totalD={31}
               firstDay={2}
-              onChange={(disabledDays) => {
-                console.log(disabledDays);
+              todayDate={1}
+              dateLogs={dateLogs.map((d) => d.fullDate)}
+              initialSelectionType={initialSelectionType}
+              initialBlockedWeekdays={initialBlockedWeekdays || []}
+              initialBlockedDates={initialBlockedDates || []}
+              onChange={(selection) => {
+                console.log(selection);
+              }}
+              onCancel={() => {
+                setOpenLockDays(false);
+                setActiveTask({ taskID: "", taskName: "" });
               }}
             />
           </div>

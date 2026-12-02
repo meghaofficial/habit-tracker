@@ -31,6 +31,7 @@ export const TaskRow = React.memo(
           isToday={isToday}
           dashbID={dashbID}
           setProgress={setProgress}
+          blockedTasks={log.blockedTasks || []}
         />
       );
     }),

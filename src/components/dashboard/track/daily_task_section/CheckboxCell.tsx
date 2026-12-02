@@ -13,13 +13,15 @@ export const CheckboxCell = React.memo(
     isToday,
     dashbID,
     setProgress,
+    blockedTasks,
   }: {
     checked: boolean;
-    fullDate: Date;
+    fullDate: Date | string;
     taskID: string;
     isToday: boolean;
     dashbID: string;
     setProgress: React.Dispatch<React.SetStateAction<ProgressI>>;
+    blockedTasks: string[];
   }) => {
     const [currCheckVal, setCurrCheckVal] = useState(checked);
 
@@ -49,16 +51,15 @@ export const CheckboxCell = React.memo(
       ? toggleTaskMutation.variables?.taskID
       : "";
 
-    const onToggle = (date: Date, taskID: string, marked: boolean) => {
+    const onToggle = (date: Date | string, taskID: string, marked: boolean) => {
+      const parsedDate = date instanceof Date ? date : new Date(date);
+
       const today = new Date();
+      if (today.getDate() !== parsedDate.getDate()) return;
 
-      const current = today.getDate();
-      const target = new Date(fullDate).getDate();
-
-      if (current !== target) return;
       toggleTaskMutation.mutate({
         dashboardID: dashbID,
-        fullDate: date,
+        fullDate: parsedDate,
         taskID,
         marked,
         socketID: socket?.id || "",
@@ -102,21 +103,31 @@ export const CheckboxCell = React.memo(
       };
     }, [socket]);
 
+    const isBlocked = blockedTasks?.includes(taskID);
+
     return toggleTaskID === taskID ? (
       <span className="w-2.5 h-2.5 rounded-full border border-emerald-400 border-t-transparent animate-spin" />
     ) : (
       <span
-        onClick={() => onToggle(fullDate, taskID, !currCheckVal)}
+        onClick={() =>
+          !isBlocked && isToday && onToggle(fullDate, taskID, !currCheckVal)
+        }
         className={`h-4 w-4 rounded transition-all duration-200 ${
-          isToday ? "cursor-pointer" : "cursor-default"
+          isBlocked
+            ? "cursor-not-allowed opacity-30"
+            : isToday
+              ? "cursor-pointer"
+              : "cursor-default"
         } ${
           currCheckVal
             ? isToday
               ? "bg-emerald-400 shadow-[0_0_6px_rgba(74,222,128,0.4)]"
               : "bg-emerald-400/40"
-            : isToday
-              ? "bg-white/8 border border-white/20 hover:border-indigo-400/50 hover:bg-indigo-500/10"
-              : "bg-white/5 border border-white/8"
+            : isBlocked
+              ? "bg-white/5 border border-white/5"
+              : isToday
+                ? "bg-white/8 border border-white/20 hover:border-indigo-400/50 hover:bg-indigo-500/10"
+                : "bg-white/5 border border-white/8"
         }`}
       />
     );

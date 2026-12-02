@@ -291,3 +291,18 @@ export const updateMonthlyNote = async ({
 
   return res.data;
 };
+
+// Blocked
+export const blockDaysAPI = async (
+  monthDashID: string,
+  taskID: string,
+  dates: string[],
+  blockedTaskMode: "weekdays" | "dates",
+) => {
+  const response = await axiosPrivate.put(
+    `/api/block-days?monthDashID=${monthDashID}&taskID=${taskID}`,
+    { dates, blockedTaskMode },
+  );
+
+  return response.data;
+};
