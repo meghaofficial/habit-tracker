@@ -56,6 +56,9 @@ const HabitDaySelector = ({
 
   const [pastDates, setPastDates] = useState<number[]>([]);
 
+  // console.log("blockedWeekdays", blockedWeekdays);
+  console.log("blockedDates", blockedDates);
+
   // Sync incoming configuration
   useEffect(() => {
     setBlockedWeekdays(initialBlockedWeekdays);
@@ -502,8 +505,7 @@ const HabitDaySelector = ({
                     }
 
                     const fullDate = getFullDate(dayNum);
-                    const isPastDate = pastDateSet.has(dayNum);
-                    // const isPastDate = todayDate ? dayNum < todayDate : false;
+                    const isPastDate = todayDate ? dayNum <= todayDate : false;
 
                     const isSelected =
                       !!fullDate && blockedDates.includes(fullDate);
@@ -539,27 +541,6 @@ const HabitDaySelector = ({
                       >
                         {dayNum}
                       </button>
-                      //                     <button
-                      //                       key={dayIndex}
-                      //                       type="button"
-                      //                       onClick={() => toggleDate(dayNum)}
-                      //                       disabled={isDisabled}
-                      //                       aria-pressed={isSelected}
-                      //                       className={`
-                      //   h-9 rounded-lg border
-                      //   text-xs font-semibold
-                      //   transition-colors duration-200
-                      //   ${
-                      //     isDisabled
-                      //       ? "border-white/3 bg-white text-slate-700 opacity-30 cursor-not-allowed"
-                      //       : isSelected
-                      //         ? "border-white/8 bg-white/8 text-slate-500 opacity-50 cursor-pointer"
-                      //         : "border-white/6 bg-white/2 text-slate-400 hover:border-white/25 hover:bg-white/6"
-                      //   }
-                      // `}
-                      //                     >
-                      //                       {dayNum}
-                      //                     </button>
                     );
                   })}
                 </div>

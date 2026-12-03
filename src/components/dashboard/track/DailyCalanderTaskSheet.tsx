@@ -483,9 +483,9 @@ const DailyCalanderTaskSheet = ({
             <HabitDaySelector
               monthDashID={monthDashID}
               activeTask={activeTask}
-              totalD={31}
-              firstDay={2}
-              todayDate={1}
+              totalD={totalDays}
+              firstDay={firstDay}
+              todayDate={todayDate}
               dateLogs={dateLogs.map((d) => d.fullDate)}
               initialSelectionType={initialSelectionType}
               initialBlockedWeekdays={initialBlockedWeekdays || []}

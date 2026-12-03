@@ -24,11 +24,11 @@ export const DashboardSidebar: React.FC<DashboardSidebarProps> = ({
 
   const menuIcons: Record<string, React.ReactNode> = {
     track: <LuListChecks className="w-4 h-4" />,
-    analysis: <LuChartNoAxesCombined className="w-4 h-4" />,
-    calandar: <LuCalendarDays className="w-4 h-4" />,
-    history: <LuHistory className="w-4 h-4" />,
     roadmap: <LuMap className="w-4 h-4" />,
     plan: <GoGoal className="w-4 h-4" />,
+    analysis: <LuChartNoAxesCombined className="w-4 h-4" />,
+    history: <LuHistory className="w-4 h-4" />,
+    calandar: <LuCalendarDays className="w-4 h-4" />,
   };
 
   const handleNavClick = (tabKey: string, url: string) => {

@@ -28,11 +28,11 @@ import PlanMainComponent from "../dashboard/plan/PlanMainComponent";
 
 const MASTER_MENU = [
   { key: "track", label: "Monthly Habit", url: "/monthly-habit" },
-  { key: "analysis", label: "Analysis", url: "/analysis" },
-  { key: "calandar", label: "Calandar", url: "/calendar" },
-  { key: "history", label: "History", url: "/history" },
   { key: "roadmap", label: "Roadmap", url: "/roadmap" },
   { key: "plan", label: "Plan", url: "/plan" },
+  { key: "analysis", label: "Analysis", url: "/analysis" },
+  { key: "history", label: "History", url: "/history" },
+  { key: "calandar", label: "Calandar", url: "/calendar" },
 ];
 
 const Dashboard = () => {
